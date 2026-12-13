@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>上元夜：一部纯中文的可游历话本</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f3efe6;color:#2b2925;font:17px/1.85 "Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:max(48px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(80px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+nav{font-size:14px;letter-spacing:.08em;margin-bottom:40px;opacity:.7}
+nav a{margin-right:1.2em}
+h1{font-size:30px;line-height:1.35;font-weight:600;margin:0 0 .6em}
+h2{font-size:22px;margin:2.2em 0 .6em;padding-top:.6em;border-top:1px solid #d9d1c1}
+h3{font-size:18px;margin:1.8em 0 .4em}
+a{color:#8a3b2b;text-decoration-thickness:1px;text-underline-offset:3px}
+blockquote{margin:1.2em 0;padding:.2em 1.1em;border-left:2px solid #b9ad97;color:#5a554c}
+code{font:0.86em/1.5 ui-monospace,Menlo,Consolas,monospace;background:#e8e2d5;padding:.1em .35em;border-radius:3px}
+pre{background:#2b2925;color:#ece6da;padding:16px 18px;overflow:auto;border-radius:4px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;margin:1.2em 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid #d9d1c1;padding:.5em .7em;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom-color:#9c917c}
+hr{border:0;border-top:1px solid #d9d1c1;margin:2.5em 0}
+@media (max-width:640px){body{font-size:16px}th,td{min-width:9em}th:first-child,td:first-child{min-width:6em}}
+</style></head>
+<body><main><nav><a href="../index.html">← 目录</a><a href="01-research.html">研究</a><a href="02-architecture.html">架构</a><a href="03-findings.html">实测与方向</a></nav>
+<h1>上元夜：一部纯中文的可游历话本</h1>
+<blockquote>
+<p>分支 <code>claude/changan-lantern-night</code> · 入口 <code>works/changan/index.html</code> · 10–20 分钟</p>
+</blockquote>
+<h2>一、为什么是这个题材</h2>
+<p>前三部作品都是中英双语的，表现形式也是从英文世界借来的：信件、地图、灯塔。做一部「只为中文读者写」的作品，我想找一种中文自己才有的叙事形式，而不是把前面的作品翻成中文。</p>
+<p>我选了<strong>说书</strong>。宋元话本、明清评书本身就是「有声读物」：说书人坐在台上，看官坐在台下，一块醒木，一把扇子。这个传统里本来就有我们研究的几样东西：</p>
+<ul>
+<li><strong>听书是入口。</strong> 说书天生是用耳朵听的，「且听下回分解」就是章节转场。</li>
+<li><strong>书外和书里两层。</strong> 说书人可以随时跳出故事对看官说话（「看官，此时已是二更天了」）。这正好用来做「旁白在探索中不停」：你在灯市里走，说书人在台上替你报更、插话、评点。</li>
+<li><strong>回目、眉批、竖排。</strong> 话本的版式本身就是视觉语言：每一回开头是两句对仗的回目，书页天头有朱笔眉批，正文从右往左竖排。这些都是中文排版独有、HTML 又能做好的东西。</li>
+<li><strong>「改书」是最自然的开放性。</strong> 一段书说了四十年，年年一样。今年有个看官进了书，做了往年没人做过的事，说书人只能当场改词。玩家改变故事，在这个框架里不是系统功能，而是故事本身。</li>
+</ul>
+<h2>二、故事</h2>
+<p>开元年间，正月十五，长安上元灯会。</p>
+<ul>
+<li><strong>书外</strong>：一家茶馆。说书的老顾把《上元夜》说了四十年：书生顾小满在灯轮底下等一个扎灯的姑娘阿蘅，等了一夜没等到，天亮时随商队去了安西都护府。堂里后排坐着一位提莲花灯的老太太。</li>
+<li><strong>书里</strong>：醒木一响，你站在了长安的大街上。灯轮、踏歌的人、卖兔子灯的小摊、安福门；拐进永兴坊是阿蘅家没挂灯的灯坊；往西是西市胡人康大的酒肆，墙上挂着一盏红莲花灯。</li>
+<li><strong>往年没人发现的事</strong>：书生写了一张花笺，藏在阿蘅那盏莲花灯的灯座里。可那盏灯傍晚已经被她爹卖给了西市的胡商。阿蘅不知道有人在等她，书生不知道她没看见信。</li>
+</ul>
+<p>你有一炷香的工夫（从一更到五更，香在左上角烧）。</p>
+<h2>三、六种结局（每种都有回目）</h2>
+<table>
+<thead>
+<tr>
+<th>结局</th>
+<th>回目</th>
+<th>怎么走到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>灯下无人（原著）</td>
+<td>灯轮下书生空守夜 / 开远门驼铃过西州</td>
+<td>什么都不改，熬到五更</td>
+</tr>
+<tr>
+<td>离席</td>
+<td>看官离席书照旧 / 灯轮底下仍无人</td>
+<td>中途说「不听了」</td>
+</tr>
+<tr>
+<td>灯下</td>
+<td>看官入书寻花笺 / 阿蘅提灯赴灯轮</td>
+<td>找到花笺交给阿蘅；或者帮她扎兔子灯，去西市换回莲花灯</td>
+</tr>
+<tr>
+<td>叩门</td>
+<td>书生离灯叩坊门 / 一语当面抵千言</td>
+<td>直接告诉书生，阿蘅在永兴坊</td>
+</tr>
+<tr>
+<td>一灯相送</td>
+<td>素纱灯上写离别 / 驼铃声里照西行</td>
+<td>取得阿蘅信任后，她写一盏纱灯让你带给书生</td>
+</tr>
+<tr>
+<td>书中人</td>
+<td>看官不出上元夜 / 灯轮底下多一人</td>
+<td>说「我想留在书里」</td>
+</tr>
+</tbody>
+</table>
+<p>每个结局演完都会回到茶馆，书外这一层也随你在书里做的事改变。往年醒木落下，满堂叹气；「叩门」结局里，有人轻轻鼓了一下掌。「灯下」结局里，醒木没有落下来：后排不知什么时候坐了一位老太太，面前放着一盏莲花灯，老顾看着她，说「今儿个这书，就说到这儿吧」。</p>
+<h2>四、新的表现手法（相对于前三部）</h2>
+<ul>
+<li><strong>说书人作为「活的旁白」。</strong> 所有反馈和拒绝都由说书人以评书口吻说出：</li>
+<li>你说「我掏出手机」，他说「看官，这是开元年间」；</li>
+<li>你想伤人，他把醒木一拍，「这书不这么说」；</li>
+<li>你劝书生别去安西，他说「去安西，是这段书的骨头」。</li>
+</ul>
+<p>世界规则不是系统提示，而是说书人的规矩。
+- <strong>眉批。</strong> 说书人的插话不占字幕，而是以朱红色竖排小字出现在画面右上角的「天头」，像书页上的批注。
+- <strong>更鼓与香。</strong> 时间用更、点计（一更=两小时，一点=24 分钟）。每过一更有鼓声，说书人报更。香烧短，就是时间在流走。
+- <strong>三更「插叙」。</strong> 到三更，画面自动回到茶馆：老顾喝口茶，跟堂里的人说两句闲话，醒木一拍，又回到书里。这是「从游戏回到有声书」在故事中段的一次自然切换。
+- <strong>回目卡。</strong> 进入灯坊、西市，找到花笺，第一次改书，各弹出一张第二回到第五回的回目卡。
+- <strong>花笺、纱灯与扎灯。</strong>
+  - 花笺是粉色竖排信纸，由书生的声音逐句读出。
+  - 纱灯是阿蘅写在灯纱上的回信。
+  - 扎兔子灯是一个小手工：轻触七片竹骨，逐片糊纸，灯慢慢亮起来。
+- <strong>你的话本。</strong> 结局之后，你这一夜实际做过的事被写成一回竖排话本：
+  - 有回目、正文和收尾诗；
+  - 可以由说书人的声音重新说一遍，画面跟着回到对应场景；
+  - 可以分享，可以收进书架，与其他走法对比。
+- <strong>水墨与灯火。</strong> 画面全部由 Canvas 程序绘制：
+  - 剪影人物、灯轮的光环、飘雪、虚焦的灯斑，叠上宣纸纹理；
+  - 转场用墨从中心化开的遮罩；
+  - 音乐是程序合成的拨弦（Karplus-Strong），用五声音阶，另有醒木、更鼓、人声嘈杂的环境层。</p>
+<h2>五、复用了什么，新增了什么</h2>
+<ul>
+<li>完全复用 <code>engine/</code> 里的世界状态、执行器、意图解析、章节合成、语音服务。</li>
+<li><code>engine/audio.js</code> 新增了几种声音：</li>
+<li>人群环境声；</li>
+<li>更鼓 <code>drum()</code>、醒木 <code>clap()</code>；</li>
+<li>拨弦 <code>pluck()</code> / <code>pluckRun()</code>，供音乐层用 <code>voice: 'pluck'</code> 调用。</li>
+</ul>
+<p>这些对其他作品没有影响。
+- <code>tools/extract_lines.mjs</code> 新增 <code>changan</code> 配音阵容，以及<strong>只在烘焙时生效的读音替换表</strong> <code>TTS_FIX</code>。离线模型的词典里缺「一更」「都护府」「扎灯」等词，会读成 gèng / dōu / zhā；烘焙时换成同音字，页面上显示的仍是原文。
+- 配音阵容（Kokoro v1.1-zh，离线）：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>说话人 ID</th>
+<th>语速</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>书外旁白</td>
+<td>45</td>
+<td>0.92</td>
+</tr>
+<tr>
+<td>说书人</td>
+<td>62</td>
+<td>0.9</td>
+</tr>
+<tr>
+<td>顾小满</td>
+<td>89</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td>阿蘅</td>
+<td>37</td>
+<td>0.95</td>
+</tr>
+<tr>
+<td>康大</td>
+<td>70</td>
+<td>0.95</td>
+</tr>
+</tbody>
+</table>
+<p>共 212 句。</p>
+<h2>六、测试</h2>
+<ul>
+<li><strong>规则层</strong>（<code>node</code>，无浏览器）：7 条路线，包括自由输入路线。每条都检查结局类型和生成的话本段落。</li>
+<li><strong>浏览器全流程</strong>（Playwright，桌面 1280×720）：开场 → 进入书中 → 按路线输入 → 结局演出 → 回到茶馆 → 话本页。</li>
+<li>六种结局全部走通（「灯下」有两种走法），无脚本错误。</li>
+<li>手机 390×780 视口另外走通了「灯下」。</li>
+<li>修过的问题：</li>
+<li>标题竖排字形重叠（字体子集缺字，回退字体在竖排下错位），已重新做字体子集。</li>
+<li>室内墙面没有铺满，镜头移动时露出底色。</li>
+<li>话本页的竖排阿拉伯数字改成汉字。</li>
+<li>「你好」「请问这灯怎么卖」没有被理解。</li>
+<li>「书中人」结局的话本误说「天快亮的时候」。</li>
+</ul>
+<h2>七、已知不足</h2>
+<ul>
+<li>配音是离线 TTS：</li>
+<li>说书人缺少真正评书演员的抑扬顿挫和气口，这是这部作品与「最终品质」差距最大的地方。</li>
+<li>最值得投入的是请真人说书演员录说书人的 140 句。其余角色可以继续用 TTS。</li>
+<li>读音替换只覆盖了已发现的问题。没有逐句人工审听，可能还有多音字读错。</li>
+<li>没有接入真实大模型。自由输入由本地词表解析，能理解的说法有限：理解不了的，说书人会说「这一句书里接不上」。</li>
+<li>没有在微信内置浏览器和真机上测试。</li>
+</ul>
+</main></body></html>

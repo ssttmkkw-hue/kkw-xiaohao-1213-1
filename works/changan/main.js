@@ -606,6 +606,7 @@ async function finishEnding(E) {
 
 // ───────── 话本：你这一夜，写成新的一回 ─────────
 let CH = null;
+function hanNum(n) { const d = '〇一二三四五六七八九'; if (n < 10) return d[n]; if (n < 20) return '十' + (n % 10 ? d[n % 10] : ''); return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); }
 function showChronicle({ log, ending, own, shared }) {
   S.mode = 'chronicle';
   const paras = composer.compose(log, {});
@@ -618,7 +619,7 @@ function showChronicle({ log, ending, own, shared }) {
   }).join('').replace(/<p><\/p>/g, '');
   $('#chron-page').innerHTML = `<div class="ch-head">${shared ? UI.shared : '新编 · 上元夜'}</div>
     <div class="ch-hm"><span>${hm[0]}</span><span>${hm[1]}</span></div>
-    <div class="ch-by">${UI.chronBy} · 凡${n}段</div>
+    <div class="ch-by">${UI.chronBy} · 凡${hanNum(n)}段</div>
     ${body}
     <div class="end-mark">完</div>
     <div class="stamp">${ENDINGS[ending] || ''}</div>`;

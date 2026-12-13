@@ -19,7 +19,7 @@ export class Painter {
     this.paper = this._paperTexture();
     const r = rng(7);
     this.flakes = Array.from({ length: 90 }, () => ({ x: r(), y: r(), z: 0.4 + r() * 1.2, w: r() * TAU }));
-    this.bokeh = Array.from({ length: 34 }, () => ({ x: r(), y: 0.15 + r() * 0.5, r: 8 + r() * 26, h: r(), a: 0.04 + r() * 0.08, s: r() }));
+    this.bokeh = Array.from({ length: 22 }, () => ({ x: r(), y: 0.12 + r() * 0.62, r: 10 + r() * 30, h: r(), a: 0.05 + r() * 0.09, s: r() }));
     this.crowd = this._makeCrowd();
     this.resize();
   }
@@ -67,7 +67,7 @@ export class Painter {
     this.t += dt;
     const ctx = this.ctx;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.clearRect(0, 0, this.W, this.H);
+    ctx.fillStyle = '#040304'; ctx.fillRect(0, 0, this.W, this.H);
     const z = v.zoom || 1;
     ctx.save();
     const fx = this.W / 2, fy = this.H * 0.62;
@@ -245,7 +245,7 @@ export class Painter {
     ctx.fillStyle = `rgba(244,236,218,${0.95 - d * 0.5})`; ctx.beginPath(); ctx.arc(mx, my, 34, 0, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(200,188,170,.25)'; ctx.beginPath(); ctx.arc(mx - 9, my - 6, 9, 0, TAU); ctx.arc(mx + 8, my + 9, 6, 0, TAU); ctx.fill();
     // 月下一道淡云
-    this.mistBand(ctx, my - 6, 46, cam, 0.02, 0.32, 0.4, 2, [200, 190, 200]);
+    this.mistBand(ctx, my - 6, 46, cam, 0.02, 0.13, 0.4, 2, [200, 190, 200]);
   }
   roofline(ctx, x, base, w, h, col, o = {}) { // 歇山顶楼阁剪影
     ctx.fillStyle = col;
@@ -278,8 +278,10 @@ export class Painter {
       const x = cam + ((b.x * (this.viewW + 400) - cam * 0.35) % (this.viewW + 400) + this.viewW + 400) % (this.viewW + 400) - 200;
       const y = b.y * DESIGN_H + Math.sin(this.t * 0.3 + b.s * 9) * 6;
       const c = b.h < 0.7 ? WARM : b.h < 0.9 ? GOLD : [255, 120, 90];
-      ctx.fillStyle = rgb(c, b.a * a * (0.8 + 0.2 * Math.sin(this.t * 1.5 + b.s * 20)));
-      ctx.beginPath(); ctx.arc(x, y, b.r, 0, TAU); ctx.fill();
+      const al = b.a * a * (0.8 + 0.2 * Math.sin(this.t * 1.5 + b.s * 20));
+      const gr = ctx.createRadialGradient(x, y, 0, x, y, b.r);
+      gr.addColorStop(0, rgb(c, al * 0.7)); gr.addColorStop(0.72, rgb(c, al)); gr.addColorStop(0.86, rgb(c, al * 0.55)); gr.addColorStop(1, rgb(c, 0));
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, b.r, 0, TAU); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -513,9 +515,9 @@ export class Painter {
   _room(ctx, v, wallTop, wallBot, floor) {
     const top = -this.extra * 0.62 - 10, W = this.viewW;
     const g = ctx.createLinearGradient(0, top, 0, 560); g.addColorStop(0, wallTop); g.addColorStop(1, wallBot);
-    ctx.fillStyle = g; ctx.fillRect(v.camX - 20, top, W + 40, 600 - top);
+    ctx.fillStyle = g; ctx.fillRect(-20, top, W + 40, 600 - top);
     const fg = ctx.createLinearGradient(0, 560, 0, 760); fg.addColorStop(0, floor); fg.addColorStop(1, '#040304');
-    ctx.fillStyle = fg; ctx.fillRect(v.camX - 20, 556, W + 40, 220);
+    ctx.fillStyle = fg; ctx.fillRect(-20, 556, W + 40, 220);
   }
   _lattice(ctx, x, y, w, h, outsideGlow = 1) {
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
