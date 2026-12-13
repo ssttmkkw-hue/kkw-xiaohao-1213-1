@@ -1,0 +1,5 @@
+/* Self-hosted, subset fonts (SIL Open Font License). See assets/fonts/LICENSES.md */
+@font-face { font-family: 'FH Serif'; src: url(fh-serif.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'FH Hand'; src: url(fh-hand.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url(eb-garamond.woff2) format('woff2'); font-display: swap; font-style: normal; }
+@font-face { font-family: 'EB Garamond'; src: url(eb-garamond-italic.woff2) format('woff2'); font-display: swap; font-style: italic; }

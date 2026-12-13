@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#06090e">
+<meta name="description" content="可游历小说《雾港来信》：一本可以听、可以走进去、可以由你改写结局的小说。">
+<title>雾港来信 · A Letter for Fog Harbor</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="world"></canvas>
+  <div id="grain"></div>
+
+  <section id="title" class="layer on">
+    <div class="t-inner">
+      <div class="t-kicker" data-i18n="kicker">可游历小说 · Explorable Novel</div>
+      <h1 id="t-name">雾港来信</h1>
+      <p class="t-sub" id="t-sub">A Letter for Fog Harbor</p>
+      <div class="t-actions">
+        <button class="t-btn primary" data-act="start"></button>
+        <button class="t-btn" data-act="continue" hidden></button>
+        <button class="t-btn ghost" data-act="shelf"></button>
+      </div>
+      <div class="t-lang"><button data-lang="zh">中文</button><span>·</span><button data-lang="en">English</button></div>
+      <p class="t-foot" id="t-foot"></p>
+    </div>
+  </section>
+
+  <section id="book" class="layer">
+    <div class="book-page"><div id="book-lines"></div></div>
+    <div class="book-hint" id="book-hint"></div>
+  </section>
+
+  <section id="hud" class="layer">
+    <button id="watch" aria-label="notebook">
+      <svg viewBox="0 0 40 40" width="38" height="38"><circle cx="20" cy="21" r="15" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="20" cy="4" r="2" fill="none" stroke="currentColor"/><line id="w-h" x1="20" y1="21" x2="20" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line id="w-m" x1="20" y1="21" x2="20" y2="9" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+      <span id="clock">23:10</span>
+    </button>
+    <div id="top-right">
+      <span id="ai-badge"></span>
+      <button id="btn-sound" aria-label="sound">♪</button>
+      <button id="btn-menu" aria-label="menu">≡</button>
+    </div>
+    <div id="labels"></div>
+    <div id="bubbles"></div>
+    <div id="subtitle"><div class="sub-echo" id="sub-echo"></div><div class="sub-text" id="sub-text"></div></div>
+    <div id="dialog"></div>
+    <form id="intent" autocomplete="off"><span class="pen">✎</span><input id="intent-in" enterkeyhint="send"><button type="submit" aria-label="send">↵</button></form>
+    <div id="toast"></div>
+    <div id="hint"></div>
+  </section>
+
+  <section id="journal" class="layer">
+    <div class="j-page">
+      <button class="close" data-close>×</button>
+      <h2 data-t="journal"></h2>
+      <div class="j-time" id="j-time"></div>
+      <h3 data-t="people"></h3>
+      <svg id="j-web" viewBox="0 0 320 200"></svg>
+      <h3 data-t="items"></h3>
+      <ul id="j-items"></ul>
+      <h3 data-t="thoughts"></h3>
+      <ul id="j-thoughts"></ul>
+      <div class="j-menu">
+        <button data-act="save"></button>
+        <button data-act="speed"></button>
+        <button data-act="quit"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="letter" class="layer">
+    <div class="paper"><div class="lt-lines" id="lt-lines"></div><div class="lt-sign"></div></div>
+  </section>
+
+  <section id="rub" class="layer">
+    <div class="rub-wrap">
+      <div class="rub-page"><div class="rub-rows" id="rub-rows"></div><canvas id="rubcv"></canvas></div>
+      <p id="rub-hint"></p>
+    </div>
+  </section>
+
+  <section id="choice" class="layer"><div class="choice-inner" id="choice-inner"></div></section>
+
+  <section id="cinema" class="layer">
+    <div class="bar top"></div><div class="bar bottom"></div>
+    <div class="cine-text" id="cine-text"></div>
+  </section>
+
+  <section id="chronicle" class="layer">
+    <article class="page" id="chron-page"></article>
+    <div class="chron-actions" id="chron-actions"></div>
+    <div class="chron-listen" id="chron-listen"></div>
+  </section>
+
+  <section id="shelf" class="layer"><div class="shelf-inner" id="shelf-inner"></div></section>
+  <div id="fader"></div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
