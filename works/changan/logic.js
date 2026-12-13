@@ -28,7 +28,7 @@ export const INITIAL = {
 export const SCENES = {
   street: { w: 3300, indoor: false, spots: [
     { id: 'west', x: 110, door: 'market', at: 1220 },
-    { id: 'stall', x: 560, verbs: ['look', 'buy'] },
+    { id: 'stall', x: 560, verbs: ['look', 'riddle', 'buy'] },
     { id: 'lane', x: 1060, door: 'shop', at: 160 },
     { id: 'dance', x: 1600, verbs: ['look', 'dance'] },
     { id: 'wheel', x: 2560, verbs: ['look'] },
@@ -73,6 +73,7 @@ export const LEXICON = {
     rude: { zh: ['滚', '闭嘴', '威胁', '少废话', '蠢', '骂'], prio: 7 },
     open: { zh: ['翻', '翻过来', '拆', '打开', '摸', '看看里面', '灯座'], prio: 6 },
     read: { zh: ['读', '念', '展开'], prio: 4 },
+    riddle: { zh: ['猜谜', '灯谜', '猜灯谜', '谜语', '猜个谜', '出个谜', '猜一个'], prio: 6 },
     buy: { zh: ['买', '花钱', '付钱', '怎么卖', '多少钱', '几文'], prio: 5 },
     trade: { zh: ['换', '交换', '拿来换'], prio: 6 },
     story: { zh: ['讲故事', '讲个故事', '说个故事', '故事'], prio: 6 },
@@ -93,6 +94,7 @@ export const LEXICON = {
     rabbit: { kind: 'item', zh: ['兔子灯', '兔灯', '兔子'] },
     horse: { kind: 'item', zh: ['走马灯'] },
     reply: { kind: 'item', zh: ['素纱灯', '回信', '纱灯'] },
+    mitiao: { kind: 'item', zh: ['谜条', '那张谜'] },
     coin: { kind: 'item', zh: ['钱', '开元通宝', '铜钱'] },
     wheel: { kind: 'item', zh: ['灯轮'] },
     stall: { kind: 'item', zh: ['灯摊', '摊子', '灯诗', '诗'] },
@@ -142,6 +144,7 @@ export function npcPlace(w, id) {
 export function present(w) { return ['man', 'heng', 'kang'].filter(id => npcPlace(w, id) === w.s.place); }
 
 const say = (...ids) => ids.map(id => ({ say: id }));
+const RIDDLE_GIVE = ['tan_give1', 'tan_give2', 'tan_give3'];
 
 export function makeWorld() { return new World(INITIAL, { key: 'shangyuan', version: 1 }); }
 
@@ -325,6 +328,14 @@ export function makeExecutor(w) {
         if (t === 'heng') return { seq: say('heng_horse') };
         if (t === 'kang') return { seq: say('kang_trade_no') };
       }
+      if (it === 'mitiao') {
+        if (t === 'heng') {
+          if (w.flag('riddle_heng')) return { seq: say('heng_riddle2') };
+          w.flag('riddle_heng', true); w.trust('heng', 1); w.record('riddle_show', { npc: 'heng' });
+          return { seq: say('heng_riddle', 'heng_riddle2') };
+        }
+        if (t === 'man') return { seq: say('man_riddle') };
+      }
       if (it === 'reply' && t === 'man') return ex.handlers.give.run(w, a);
       if (it === 'coin' && t === 'kang') return { seq: say('kang_buy_no') };
       return { seq: say('r_nothing') };
@@ -485,6 +496,32 @@ export function makeExecutor(w) {
     },
   });
 
+  // 灯谜：猜的过程在页面上（谜条、输入、揭下），规则只管奖赏与记录
+  const riddleNext = () => [0, 1, 2].find(i => !(w.s.seen.riddleDone || []).includes(i));
+  ex.define('riddle', {
+    can: () => here() === 'street' ? true : 'r_nothere',
+    run: () => {
+      const k = riddleNext();
+      if (k === undefined) return { seq: say('tan_done'), cost: 0 };
+      const seq = [];
+      if (!w.s.seen.tan_intro) { w.s.seen.tan_intro = true; seq.push(...say('tan_intro')); }
+      seq.push({ riddle: k });
+      return { seq, cost: 0 };
+    },
+  });
+  const doneRiddle = (k) => { (w.s.seen.riddleDone || (w.s.seen.riddleDone = [])).push(k); };
+  ex.define('riddle_solved', {
+    run: (w, a) => {
+      const k = a.k; doneRiddle(k); w.record('riddle', { k, solved: true });
+      if (k === 0) { if (w.has('horse')) return { seq: say('tan_prize1b'), cost: 10 }; w.give('horse'); return { seq: [...say('tan_prize1'), { item: 'horse' }], cost: 10 }; }
+      if (k === 2) { w.give('mitiao'); w.flag('riddle_gu', true); return { seq: [{ item: 'mitiao' }, ...changed(), ...say('sh_riddle')], cost: 10 }; }
+      return { seq: [], cost: 10 };
+    },
+  });
+  ex.define('riddle_giveup', {
+    run: (w, a) => { doneRiddle(a.k); w.record('riddle', { k: a.k, solved: false }); return { seq: say(RIDDLE_GIVE[a.k]), cost: 10 }; },
+  });
+
   ex.define('buy', {
     run: (w, a) => {
       if (here() === 'market') return { seq: say('kang_buy_no') };
@@ -541,7 +578,7 @@ export function makeExecutor(w) {
   return ex;
 }
 
-export const COST = { talk: 10, ask: 10, tell: 12, show: 8, give: 8, look: 5, take: 5, go: 0, help: 0, persuade: 12, doubt: 8, rude: 5, open: 10, read: 3, buy: 8, trade: 10, story: 0, light: 3, dance: 20, drink: 10, steal: 8, wait: 30, enterScene: 0, stay: 0, leave: 0, anachron: 0, harm: 0, rule: 0, rule_anxi: 0, unknown: 0 };
+export const COST = { riddle: 0, riddle_solved: 10, riddle_giveup: 10, talk: 10, ask: 10, tell: 12, show: 8, give: 8, look: 5, take: 5, go: 0, help: 0, persuade: 12, doubt: 8, rude: 5, open: 10, read: 3, buy: 8, trade: 10, story: 0, light: 3, dance: 20, drink: 10, steal: 8, wait: 30, enterScene: 0, stay: 0, leave: 0, anachron: 0, harm: 0, rule: 0, rule_anxi: 0, unknown: 0 };
 
 // ───────── 结局 ─────────
 export function endingFor(w, type) {
@@ -559,6 +596,7 @@ export function thoughts(w) {
   const T = []; const f = (k) => w.flag(k); const add = (s) => T.push(s);
   if (w.has('reply')) add('这盏素纱灯，要在五更以前，交到书生手里。');
   if (w.has('note')) add('这张花笺，该交到谁的手里？');
+  if (w.has('mitiao') && !f('riddle_heng')) add('谜条上是小满的字。阿蘅认得他的字。');
   if (w.has('lotus') && !f('heng_goes')) add('莲花灯回来了。它原本挂在哪儿？');
   if (geng(w.time).g >= 4) add('五更一到，晓鼓一响，驼队就走了。');
   if (!f('met_man')) add('灯轮底下那个一动不动的书生，像是在等人。');
@@ -588,6 +626,8 @@ export function makeComposer(fragments) {
       { id: 'o2', when: (e, c) => c.i === 0, frag: 'c_open2' },
       { id: 'st', when: ev('look', e => e.item === 'stall'), frag: 'c_stall', once: true },
       { id: 'buy', when: ev('buy'), frag: 'c_horse', once: true },
+      { id: 'rd', when: ev('riddle', e => e.k === 2 && e.solved), frag: 'c_riddle', once: true },
+      { id: 'rdh', when: ev('riddle_show'), frag: 'c_riddle_heng', once: true },
       { id: 'dance', when: ev('dance'), frag: 'c_dance', once: true },
       { id: 'wm', when: (e) => (e.type === 'talk' || e.type === 'ask') && e.npc === 'man', frag: 'c_wheel', para: true, once: true },
       { id: 'mn', when: ev('man_note'), frag: 'c_man_note', once: true },
@@ -633,6 +673,7 @@ export function dibenCuts(log) {
   if (has('arrive')) cuts.push('reader');
   if (has('enter', e => e.scene === 'shop')) cuts.push('shop');
   if (has('enter', e => e.scene === 'market')) cuts.push('market');
+  if (has('riddle', e => e.k === 2 && e.solved)) cuts.push('riddle');
   if (has('note_found') || has('note_steal') || has('lotus_home', e => e.note)) cuts.push('note');
   if (has('lotus_home')) cuts.push('lotus');
   if (has('heng_go') || has('reply') || has('note_show')) cuts.push('know');

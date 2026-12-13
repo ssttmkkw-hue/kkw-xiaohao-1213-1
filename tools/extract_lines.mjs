@@ -18,7 +18,7 @@ const CAST = {
   },
   // 上元夜 is Chinese-only: 书外旁白 (calm woman), 说书人老顾 (old man), 顾小满, 阿蘅, 康大
   'changan': {
-    zh: { n: ['v11', 45, 0.92], shu: ['v11', 62, 0.9], man: ['v11', 89, 0.98], heng: ['v11', 37, 0.95], kang: ['v11', 70, 0.95] },
+    zh: { n: ['v11', 45, 0.92], shu: ['v11', 62, 0.9], man: ['v11', 89, 0.98], heng: ['v11', 37, 0.95], kang: ['v11', 70, 0.95], tan: ['v11', 25, 0.9] },
   },
 };
 // Pronunciation respellings used only for baking (the page still shows the original text)

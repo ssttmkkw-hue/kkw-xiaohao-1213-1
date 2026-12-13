@@ -4,7 +4,7 @@ import { VoiceService, revealer } from '../../engine/voice.js';
 import { LocalIntentParser, RemoteIntentProvider } from '../../engine/intent.js';
 import { encodeLog, decodeLog } from '../../engine/state.js';
 import { remoteChronicle } from '../../engine/chronicle.js';
-import { L, C, SPEAKERS, UI, ITEMS, HUIMU, CARDS, ENDINGS, DIBEN } from './content.js';
+import { L, C, SPEAKERS, UI, ITEMS, HUIMU, CARDS, ENDINGS, DIBEN, RIDDLES } from './content.js';
 import { makeWorld, makeExecutor, SCENES, LEXICON, COST, START, DAWN, geng, fmtTime, present, endingFor, thoughts, makeComposer, dibenCuts } from './logic.js';
 import { Painter } from './scenes.js';
 
@@ -45,7 +45,7 @@ const SPOT_NAMES = {
   frames: '灯骨', hook: '空钩子', desk: '灯样', pipa: '琵琶', wine: '酒瓮', lotus: '莲花灯',
 };
 const SPOT_Y = { west: 380, stall: 330, lane: 330, dance: 420, wheel: 210, gate: 300, exit: 420, frames: 380, hook: 230, desk: 400, pipa: 200, wine: 430, lotus: 300 };
-const VERB_LABEL = { look: '看看', buy: '买一盏', dance: '一起踏歌', drink: '喝一杯', open: '翻过来看看' };
+const VERB_LABEL = { riddle: '猜灯谜', look: '看看', buy: '买一盏', dance: '一起踏歌', drink: '喝一杯', open: '翻过来看看' };
 
 const MOODS = {
   teahouse: { root: 196, scale: [0, 2, 4, 7, 9], density: 0.12, drone: 0.2, tempo: 2.6, voice: 'pluck' },
@@ -268,7 +268,7 @@ function activateSpot(sp) {
   S.menuSpot = sp.id;
 }
 function spotVerb(sp, v) {
-  if (v === 'dance' || v === 'drink' || v === 'buy') return runAction({ verb: v });
+  if (v === 'dance' || v === 'drink' || v === 'buy' || v === 'riddle') return runAction({ verb: v });
   if (v === 'open') return runAction({ verb: 'open', item: 'lotus' });
   return runAction({ verb: v, item: sp.id });
 }
@@ -329,6 +329,7 @@ async function perform(seq) {
     else if (st.card) await showCard(st.card);
     else if (st.note) await showNote(st.note);
     else if (st.reply) await showGauze();
+    else if (st.riddle != null) await riddleUI(st.riddle);
     else if (st.craft) { const ok = await craftLantern(); if (ok) { const r = await ex.run({ verb: 'craft_done' }); w.advance(r.cost || 0); updateClock(); await perform(r.seq); } }
     else if (st.choice) { const yes = await choose(st.choice); if (yes) { const r = await ex.run({ verb: st.choice + '_confirm' }); if (r.ok) await perform(r.seq); } }
     else if (st.npcLeave) { closeDialog(); }
@@ -606,6 +607,57 @@ async function finishEnding(E) {
 
 // ───────── 话本：你这一夜，写成新的一回 ─────────
 let CH = null;
+// ───────── 灯谜 ─────────
+const norm = (t) => t.replace(/[\s，。！？、,.!?「」“”"'：:谜底是就吧啊呀吗]/g, '');
+async function sayIn(id) {
+  const el = $('#r-say'); const rv = revealer(el, textOf(id), { lang });
+  const job = voice.speak({ id, text: textOf(id), speaker: 'tan' }, rv); S.job = job; S.speaking = true;
+  await job.done; rv(1); S.speaking = false; S.job = null;
+}
+function riddleUI(k) {
+  const R = RIDDLES[k];
+  return new Promise(async (done) => {
+    const strip = $('#r-strip'), form = $('#r-form'), inp = $('#r-in'), tip = $('#r-tip'), box = $('#riddle');
+    $('#r-q').textContent = R.q; $('#r-kind').textContent = R.kind; $('#r-by').textContent = R.by ? '落款 · ' + R.by : '';
+    strip.className = 'r-strip'; box.classList.remove('torn'); tip.textContent = ''; inp.value = ''; $('#r-say').textContent = '';
+    box.querySelector('[data-r=give]').hidden = true; form.hidden = false;
+    const prev = S.mode; S.mode = 'riddle'; layer('riddle', true); audio.paper();
+    let tries = 0, hinted = false, busy = false;
+    const finish = async (verb) => {
+      layer('riddle', false); S.mode = prev; await sleep(500);
+      if (!verb) return done();
+      const r = await ex.run({ verb, k }); w.advance(r.cost || 0); updateClock(); await perform(r.seq || []); done();
+    };
+    const hint = async () => { if (hinted) return; hinted = true; box.querySelector('[data-r=give]').hidden = false; await sayIn(R.hint); };
+    const tear = () => new Promise(res => {
+      strip.classList.add('tearable'); tip.textContent = '猜着了 · 把谜条往下一拉，揭下来';
+      let y0 = null;
+      const go = () => { strip.onpointerdown = strip.onpointermove = strip.onpointerup = null; strip.classList.remove('tearable'); strip.classList.add('torn'); box.classList.add('torn'); audio.paper(); tip.textContent = ''; setTimeout(res, 1000); };
+      strip.onpointerdown = (e) => { y0 = e.clientY; strip.setPointerCapture && strip.setPointerCapture(e.pointerId); };
+      strip.onpointermove = (e) => { if (y0 != null && e.clientY - y0 > 50) go(); };
+      strip.onpointerup = () => { if (y0 != null) go(); };
+    });
+    form.onsubmit = async (e) => {
+      e.preventDefault(); if (busy) return; const a = norm(inp.value); if (!a) return;
+      busy = true; inp.blur();
+      if (R.ans.some(x => a.includes(x))) {
+        form.hidden = true; box.querySelectorAll('.r-acts button').forEach(b => b.hidden = true);
+        audio.pluckRun(330); await sayIn(R.ok); await tear(); busy = false; return finish('riddle_solved');
+      }
+      tries++; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); inp.value = '';
+      await sayIn('tan_wrong'); if (tries >= 1) await hint(); busy = false;
+    };
+    box.querySelectorAll('.r-acts button').forEach(b => { b.hidden = b.dataset.r === 'give'; b.onclick = async () => {
+      if (busy) return; busy = true;
+      if (b.dataset.r === 'hint') { await hint(); busy = false; }
+      else if (b.dataset.r === 'give') { busy = false; finish('riddle_giveup'); }
+      else { busy = false; finish(null); }
+    }; });
+    await sayIn(R.read);
+    if (matchMedia('(pointer: fine)').matches) inp.focus();
+  });
+}
+
 // ───────── 老顾的底本 ─────────
 function dibenAll() { try { return JSON.parse(lsGet('sy:diben') || '[]'); } catch (e) { return []; } }
 function dibenRemember(ids) { const all = new Set(dibenAll()); const before = all.size; ids.forEach(i => all.add(i)); if (all.size !== before) lsSet('sy:diben', JSON.stringify([...all])); return before; }
