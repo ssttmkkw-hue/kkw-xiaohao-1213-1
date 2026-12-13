@@ -618,7 +618,7 @@ export function makeComposer(fragments) {
       { id: 'rg', when: ev('reply_give'), frag: 'c_reply_give', para: true, once: true },
       { id: 'lv', when: ev('leave'), frag: 'c_leave', para: true, once: true },
       { id: 'sy2', when: ev('stay'), frag: 'c_stay', para: true, once: true },
-      { id: 'none', whenState: (s, log) => { const e = log.find(x => x.type === 'ending'); const any = log.some(x => ['man_note', 'heng_lotus', 'note_given', 'note_steal', 'help', 'story', 'trade'].includes(x.type)); return !any && e && (e.key === 'orig' || e.key === 'leave') ? 'c_none' : null; } },
+      { id: 'none', whenState: (s, log) => { const e = log.find(x => x.type === 'ending'); const any = log.some(x => ['man_note', 'heng_lotus', 'note_given', 'note_steal', 'help', 'story', 'trade'].includes(x.type)); return !any && e && e.key === 'orig' ? 'c_none' : null; } },
       { id: 'end', whenState: (s, log) => { const e = log.find(x => x.type === 'ending'); return e ? e.lines.filter(id => !/^(el1|eo5|em5|fm|fd|fr|es3|eo_f)/.test(id)) : null; } },
       { id: 'poem', whenState: (s, log) => { const e = log.find(x => x.type === 'ending'); return e ? ['c_poem_' + (e.key === 'leave' ? 'orig' : e.key)] : null; } },
     ],
