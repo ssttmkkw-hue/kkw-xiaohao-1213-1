@@ -4,8 +4,8 @@ import { VoiceService, revealer } from '../../engine/voice.js';
 import { LocalIntentParser, RemoteIntentProvider } from '../../engine/intent.js';
 import { encodeLog, decodeLog } from '../../engine/state.js';
 import { remoteChronicle } from '../../engine/chronicle.js';
-import { L, C, SPEAKERS, UI, ITEMS, HUIMU, CARDS, ENDINGS } from './content.js';
-import { makeWorld, makeExecutor, SCENES, LEXICON, COST, START, DAWN, geng, fmtTime, present, endingFor, thoughts, makeComposer } from './logic.js';
+import { L, C, SPEAKERS, UI, ITEMS, HUIMU, CARDS, ENDINGS, DIBEN } from './content.js';
+import { makeWorld, makeExecutor, SCENES, LEXICON, COST, START, DAWN, geng, fmtTime, present, endingFor, thoughts, makeComposer, dibenCuts } from './logic.js';
 import { Painter } from './scenes.js';
 
 const $ = (s) => document.querySelector(s);
@@ -315,7 +315,7 @@ async function runAction(a) {
   updateClock();
   await perform(seq);
   S.busy = false;
-  if (S.mode === 'explore') { checkTime(before); w.save(); if (S.focus) renderDialog(); pumpNarr(); }
+  if (S.mode === 'explore') { checkTime(before); w.save(); if (S.focus) renderDialog(); pumpNarr(); checkDiben(); }
 }
 async function perform(seq) {
   for (const st of seq) {
@@ -597,7 +597,7 @@ async function runEnding(type) {
 }
 async function finishEnding(E) {
   w.record('ending', { key: E.key, lines: E.lines });
-  w.save(); addToShelf();
+  w.save(); addToShelf(); dibenRemember(dibenCuts(w.log));
   await fade(true, true, 1500);
   layer('stage', false); layer('cinema', false); layer('hud', false);
   showChronicle({ log: w.log, ending: E.key, own: true });
@@ -606,6 +606,57 @@ async function finishEnding(E) {
 
 // ───────── 话本：你这一夜，写成新的一回 ─────────
 let CH = null;
+// ───────── 老顾的底本 ─────────
+function dibenAll() { try { return JSON.parse(lsGet('sy:diben') || '[]'); } catch (e) { return []; } }
+function dibenRemember(ids) { const all = new Set(dibenAll()); const before = all.size; ids.forEach(i => all.add(i)); if (all.size !== before) lsSet('sy:diben', JSON.stringify([...all])); return before; }
+const slipQ = [];
+async function checkDiben() {
+  const cuts = dibenCuts(w.log), shown = w.s.seen.dibenShown || (w.s.seen.dibenShown = []);
+  const fresh = cuts.filter(id => !shown.includes(id)); if (!fresh.length) return;
+  const firstEver = !dibenAll().length;
+  shown.push(...fresh); dibenRemember(fresh); w.save();
+  $('#btn-diben').classList.add('new');
+  for (const id of fresh) slipQ.push(id);
+  const run = runSlips();
+  if (firstEver) { await run; await speakLine('sh_diben'); toast('右上角「本」：老顾的底本，划掉的每一句，都是你改的', 4200); }
+}
+async function runSlips() {
+  if (runSlips.busy) return runSlips.busy;
+  runSlips.busy = (async () => {
+    const el = $('#db-slip');
+    while (slipQ.length) {
+      const b = DIBEN.find(d => d.id === slipQ.shift()); if (!b) continue;
+      el.querySelector('.o').innerHTML = '<span>' + b.text + '</span>'; el.querySelector('.ed').textContent = b.edit || '';
+      el.classList.remove('cut'); el.classList.add('on'); await sleep(750);
+      el.classList.add('cut'); audio.paper(); await sleep(2900);
+      el.classList.remove('on'); await sleep(800);
+    }
+    runSlips.busy = null;
+  })();
+  return runSlips.busy;
+}
+function showDiben(mode) {
+  const all = new Set(dibenAll());
+  const cur = new Set(mode === 'game' ? dibenCuts(w.log) : all);
+  const seenOpen = new Set(w.s.seen.dibenOpened || []);
+  const changeable = DIBEN.filter(d => !d.fixed).length;
+  const beats = DIBEN.map(d => {
+    let cls = 'db-beat', ed = d.edit || '';
+    if (d.fixed) { cls += ' fixed'; ed = d.fixed; }
+    else if (cur.has(d.id)) { cls += ' cut'; if (mode === 'game' && !seenOpen.has(d.id)) cls += ' fresh'; }
+    else if (all.has(d.id)) { cls += ' old'; ed = d.edit + '（前一回）'; }
+    else ed = '';
+    return `<div class="${cls}"><p class="o"><span>${d.text}</span></p><p class="ed">${ed}</p></div>`;
+  }).join('');
+  const nAll = DIBEN.filter(d => !d.fixed && all.has(d.id)).length;
+  const foot = (mode === 'game' ? `此回改了<b>${hanNum(cur.size)}</b>处 · ` : '') + `四十年来，共改<b>${hanNum(nAll)}</b>处，凡${hanNum(changeable)}处可改`;
+  $('#db-page').innerHTML = `<div class="db-head">老顾手录</div><div class="db-title">上元夜 · 底本</div>${beats}<div class="db-foot">${foot}</div>`;
+  if (mode === 'game') { w.s.seen.dibenOpened = [...cur]; $('#btn-diben').classList.remove('new'); }
+  showDiben.prev = S.mode; S.mode = 'diben'; audio.paper();
+  if (mode === 'all') layer('title', false);
+  layer('diben', true); const sc = $('#db-scroll'); sc.scrollLeft = sc.scrollWidth;
+}
+function closeDiben() { layer('diben', false); audio.paper(); S.mode = showDiben.prev === 'diben' ? 'title' : (showDiben.prev || 'title'); if (S.mode === 'title') layer('title', true); }
 function hanNum(n) { const d = '〇一二三四五六七八九'; if (n < 10) return d[n]; if (n < 20) return '十' + (n % 10 ? d[n % 10] : ''); return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); }
 function showChronicle({ log, ending, own, shared }) {
   S.mode = 'chronicle';
@@ -619,7 +670,7 @@ function showChronicle({ log, ending, own, shared }) {
   }).join('').replace(/<p><\/p>/g, '');
   $('#chron-page').innerHTML = `<div class="ch-head">${shared ? UI.shared : '新编 · 上元夜'}</div>
     <div class="ch-hm"><span>${hm[0]}</span><span>${hm[1]}</span></div>
-    <div class="ch-by">${UI.chronBy} · 凡${hanNum(n)}段</div>
+    <div class="ch-by">${UI.chronBy} · 凡${hanNum(n)}段${(() => { const k = dibenCuts(log).length; return k ? ' · 改底本' + hanNum(k) + '处' : ''; })()}</div>
     ${body}
     <div class="end-mark">完</div>
     <div class="stamp">${ENDINGS[ending] || ''}</div>`;
@@ -712,6 +763,7 @@ $('#btn-sound').onclick = () => { audio.setMuted(!audio.muted); $('#btn-sound').
 function applyTitle() {
   $('[data-act=start]').textContent = w.hasSave() ? UI.newgame : UI.begin;
   $('[data-act=continue]').hidden = !w.hasSave();
+  $('[data-act=diben]').hidden = !dibenAll().length;
   $('[data-act=speed]').textContent = '语速 ' + voice.rate.toFixed(2) + '×';
 }
 async function boot() {
@@ -722,6 +774,9 @@ async function boot() {
   $('[data-act=start]').onclick = () => newGame();
   $('[data-act=continue]').onclick = () => continueGame();
   $('[data-act=shelf]').onclick = () => showShelf();
+  $('[data-act=diben]').onclick = () => showDiben('all');
+  $('#btn-diben').onclick = (e) => { e.stopPropagation(); if (S.mode === 'explore' && !S.busy) showDiben('game'); };
+  $('#db-close').onclick = closeDiben;
   await voice.init(); await parser.init();
   $('#ai-badge').textContent = parser.ok ? UI.aiOn : '';
   const m = location.hash.match(/#c=(.+)/);
@@ -742,9 +797,12 @@ async function newGame() {
   voice.prefetch(['f01', 'f02', 'f03', 'f04', 'f05', 'f06', 'f07', 'f08']);
   await sleep(1600);
   layer('stage', true);
-  for (const id of ['f01', 'f02', 'f03', 'f04', 'f05', 'f06', 'f07', 'f08', 'f09', 'f10', 'f11', 'f12', 'f13']) {
+  // 看官再来，老顾记得上一回
+  let last = null; try { last = (JSON.parse(lsGet('sy:shelf') || '[]')[0] || {}).e; } catch (e) {}
+  const f12 = last ? ({ meet: 'f12_meet', door: 'f12_door', reply: 'f12_reply', stay: 'f12_stay' }[last] || 'f12_plain') : 'f12';
+  for (const id of ['f01', 'f02', 'f03', 'f04', 'f05', 'f06', 'f07', 'f08', 'f09', 'f10', 'f11', f12, 'f13']) {
     if (id === 'f04') { clap(); await sleep(600); }
-    if (id === 'f07') voice.prefetch(['f09', 'f10', 'f11', 'f12', 'f13', 'f14', 'a01', 'a02', 'a03', 'a04']);
+    if (id === 'f07') voice.prefetch(['f09', 'f10', 'f11', f12, 'f13', 'f14', 'a01', 'a02', 'a03', 'a04']);
     if (id === 'f11') S.zoomT = 1.12;
     await speakLine(id, { mode: 'stage' });
   }
@@ -766,6 +824,7 @@ async function enterWorld() {
   S.player.target = 640;
   await speakLine('a01'); await speakLine('a02'); await speakLine('a03'); await speakLine('a04');
   S.busy = false;
+  await checkDiben();
   const h = $('#hint'); h.textContent = UI.walkHint; h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 6500);
   w.save(); pumpNarr();
 }

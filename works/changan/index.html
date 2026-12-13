@@ -23,6 +23,7 @@
         <button class="t-btn primary" data-act="start">入座听书</button>
         <button class="t-btn" data-act="continue" hidden>接着上回</button>
         <button class="t-btn ghost" data-act="shelf">我的话本</button>
+        <button class="t-btn ghost" data-act="diben" hidden>老顾的底本</button>
       </div>
       <p class="t-foot">戴上耳机 · 轻触开始</p>
       <a class="t-home" href="../../index.html">← 书架</a>
@@ -42,6 +43,7 @@
     </button>
     <div id="top-right">
       <span id="ai-badge"></span>
+      <button id="btn-diben" aria-label="老顾的底本">本</button>
       <button id="btn-sound" aria-label="声音">♪</button>
       <button id="btn-menu" aria-label="书页">≡</button>
     </div>
@@ -104,6 +106,12 @@
     <div class="chron-actions" id="chron-actions"></div>
     <div class="chron-listen" id="chron-listen"></div>
   </section>
+
+  <section id="diben" class="layer">
+    <div class="db-scroll" id="db-scroll"><article class="db-page" id="db-page"></article></div>
+    <button class="db-close" id="db-close">合上底本</button>
+  </section>
+  <div id="db-slip" aria-live="polite"><p class="o"></p><p class="ed"></p></div>
 
   <section id="shelf" class="layer"><div class="shelf-inner" id="shelf-inner"></div></section>
   <div id="ink"></div>

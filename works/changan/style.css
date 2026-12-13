@@ -226,3 +226,38 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   #dialog { bottom: calc(52px + var(--safe-b)); }
   #pi { max-height: 60vh; }
 }
+
+/* ───────── 老顾的底本：原文竖排，朱笔划改 ───────── */
+#btn-diben { font-family: var(--hand); font-size: 15px; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid rgba(236,228,212,.35); border-radius: 3px; color: var(--ink-dim); }
+#btn-diben.new { color: #ef8f78; border-color: rgba(239,143,120,.7); box-shadow: 0 0 14px rgba(239,143,120,.35); }
+#diben { background: rgba(4,3,4,.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.db-scroll { width: min(900px, 94vw); max-height: 78vh; overflow-x: auto; overflow-y: hidden; direction: rtl; -webkit-overflow-scrolling: touch; }
+.db-page { direction: ltr; writing-mode: vertical-rl; height: min(560px, 74vh); padding: 34px 30px; background: linear-gradient(90deg, rgba(120,90,50,.08), transparent 6%, transparent 94%, rgba(120,90,50,.1)), #d9c9a3; color: #2a1d12; font-family: var(--serif); font-size: clamp(16px, 4.4vw, 19px); line-height: 2.1; letter-spacing: .14em; box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 60px rgba(90,60,20,.25); width: max-content; min-width: 100%; box-sizing: border-box; position: relative; }
+.db-head { font-size: 13px; opacity: .6; letter-spacing: .4em; margin-left: 18px; }
+.db-title { font-size: 1.35em; letter-spacing: .3em; margin-left: 22px; }
+.db-beat { position: relative; margin-left: 14px; }
+.db-beat .o { margin: 0; }
+.db-beat .o span, #db-slip .o span { position: relative; }
+.db-beat .ed { margin: 0; padding-top: 2.2em; min-height: 1em; font-family: var(--hand); color: #b8321f; font-size: .82em; letter-spacing: .1em; opacity: 0; min-inline-size: 0; }
+.db-beat.cut .o { color: rgba(42,29,18,.5); }
+.db-beat.cut .o span::after, #db-slip.cut .o span::after { content: ''; position: absolute; left: 50%; top: -.3em; width: 3px; height: calc(100% + .6em); margin-left: -1.5px; background: #b8321f; border-radius: 2px; transform-origin: top; transform: rotate(1.2deg); opacity: .85; }
+.db-beat.cut .ed { opacity: 1; }
+.db-beat.old .o { color: rgba(42,29,18,.62); }
+.db-beat.old .o span::after { content: ''; position: absolute; left: 50%; top: -.2em; width: 2px; height: calc(100% + .4em); margin-left: -1px; background: rgba(60,40,30,.35); }
+.db-beat.old .ed { opacity: .5; color: #6b5040; }
+.db-beat.fixed .ed { opacity: .7; color: #6b5040; }
+.db-beat.fresh .o span::after { animation: strike .9s cubic-bezier(.4,.1,.3,1) both; }
+.db-beat.fresh .ed { animation: inkin 1.2s .8s both; }
+@keyframes strike { from { transform: rotate(1.2deg) scaleY(0); } to { transform: rotate(1.2deg) scaleY(1); } }
+@keyframes inkin { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
+.db-foot { font-size: 13px; opacity: .7; letter-spacing: .2em; margin-right: 10px; padding-top: 1em; }
+.db-foot b { color: #b8321f; font-weight: 400; }
+.db-close { color: var(--ink-dim); letter-spacing: .35em; font-size: 14px; padding: 8px 18px; }
+/* 书里走动时，划改的那一句从左侧滑出来一会儿 */
+#db-slip { position: absolute; z-index: 30; left: calc(12px + var(--safe-l, 0px)); top: 22%; writing-mode: vertical-rl; background: #d9c9a3; color: #2a1d12; padding: 16px 10px; max-height: 52vh; font-size: 15px; line-height: 1.9; letter-spacing: .12em; box-shadow: 0 10px 40px rgba(0,0,0,.55); transform: translateX(-180%) rotate(-1.5deg); transition: transform .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; display: flex; }
+#db-slip.on { transform: translateX(0) rotate(-1.5deg); }
+#db-slip p { margin: 0; position: relative; }
+#db-slip .ed { font-family: var(--hand); color: #b8321f; font-size: .9em; opacity: 0; }
+#db-slip.cut .o { color: rgba(42,29,18,.5); }
+#db-slip.cut .o span::after { animation: strike .9s cubic-bezier(.4,.1,.3,1) both; }
+#db-slip.cut .ed { animation: inkin 1.1s .8s both; }

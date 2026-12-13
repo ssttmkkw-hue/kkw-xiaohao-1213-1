@@ -624,3 +624,21 @@ export function makeComposer(fragments) {
     ],
   });
 }
+
+// 底本上哪几句，已经被这一回改掉了（只看日志里真实发生的事，分享出去的话本也能算）
+export function dibenCuts(log) {
+  const has = (t, f) => log.some(e => e.type === t && (!f || f(e)));
+  const end = (log.find(e => e.type === 'ending') || {}).key;
+  const cuts = [];
+  if (has('arrive')) cuts.push('reader');
+  if (has('enter', e => e.scene === 'shop')) cuts.push('shop');
+  if (has('enter', e => e.scene === 'market')) cuts.push('market');
+  if (has('note_found') || has('note_steal') || has('lotus_home', e => e.note)) cuts.push('note');
+  if (has('lotus_home')) cuts.push('lotus');
+  if (has('heng_go') || has('reply') || has('note_show')) cuts.push('know');
+  if (has('man_run')) cuts.push('door');
+  if (has('reply')) cuts.push('word');
+  if (end === 'meet') cuts.push('meet');
+  if (end === 'stay') cuts.push('stay');
+  return cuts;
+}
