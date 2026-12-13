@@ -14,7 +14,7 @@ const LINES = { ...L, ...C };
 const params = new URLSearchParams(location.search);
 const API = params.get('api') || window.EN_API || null;
 
-let lang = localStorage.getItem('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+let lang = params.get('lang') || localStorage.getItem('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
 const t = (o) => (o ? (o[lang] ?? o.zh) : '');
 const textOf = (id) => (LINES[id] ? LINES[id][lang === 'zh' ? 1 : 2] : '');
 const nameOf = (spk) => t(SPEAKERS[spk]);
@@ -241,7 +241,7 @@ function update(dt) {
 function overlays() {
   if (S.bubbleAnchor) {
     const b = document.querySelector('.bubble'); const pos = npcScreenPos(S.bubbleAnchor);
-    if (b && pos) { const x = Math.max(120, Math.min(painter.W - 120, pos[0])); b.style.left = x + 'px'; b.style.top = Math.max(80, pos[1]) + 'px'; }
+    if (b && pos) { const hw = b.offsetWidth / 2 + 8; const x = Math.max(hw, Math.min(painter.W - hw, pos[0])); b.style.left = x + 'px'; b.style.top = Math.max(b.offsetHeight + 60, pos[1]) + 'px'; }
   }
   // spot labels
   const box = $('#labels');
@@ -342,7 +342,7 @@ $('#intent').addEventListener('submit', async (e) => {
   if (S.dawn) return;
   const echo = $('#sub-echo'); echo.textContent = (lang === 'zh' ? '——' : '— ') + text; echo.classList.remove('fade');
   clearTimeout(echo._t); echo._t = setTimeout(() => echo.classList.add('fade'), 5000);
-  const a = await parser.parse(text, { present: present(w), focus: S.focus, place: w.s.place, inventory: w.s.inv, lang });
+  const a = await parser.parse(text, { present: present(w), focus: S.focus, place: w.s.place, inventory: w.s.inv, lang, time: fmtTime(w.s.time), npcs: w.s.npcs });
   if (!a) return;
   // AI may improvise words, but only for talk/unknown — facts stay with the rules engine
   if (a.ai && a.say && (a.verb === 'talk' || a.verb === 'unknown') && (a.target || S.focus)) { await speakFree(a.say, a.target || S.focus); return; }

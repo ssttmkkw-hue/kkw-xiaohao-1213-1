@@ -1,0 +1,8 @@
+{
+  "name": "explorable-novels-server",
+  "private": true,
+  "type": "module",
+  "description": "Optional AI/TTS companion server. Keys come from environment variables only.",
+  "scripts": { "start": "node server.mjs" },
+  "optionalDependencies": { "@anthropic-ai/sdk": "*" }
+}

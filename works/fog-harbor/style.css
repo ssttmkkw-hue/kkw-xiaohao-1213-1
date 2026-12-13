@@ -74,7 +74,7 @@ body.en .sub-text { font-size: clamp(17px, 4.3vw, 21px); line-height: 1.55; }
 .sub-echo { font-family: var(--hand); color: var(--amber); opacity: .75; font-size: 15px; margin-bottom: 8px; min-height: 0; transition: opacity 1s; }
 .sub-echo.fade { opacity: 0; }
 
-.bubble { position: absolute; max-width: min(340px, 70vw); transform: translate(-50%, -100%); font-size: clamp(15px, 3.9vw, 18px); line-height: 1.75; text-align: left; padding: 10px 14px; color: #f4ecdf;
+.bubble { position: absolute; width: max-content; max-width: min(360px, 82vw); transform: translate(-50%, -100%); font-size: clamp(15px, 3.9vw, 18px); line-height: 1.75; text-align: left; padding: 10px 14px; color: #f4ecdf;
   background: radial-gradient(closest-side, rgba(6,8,12,.62), rgba(6,8,12,.38) 55%, rgba(6,8,12,0)); padding: 18px 26px; text-shadow: 0 0 10px #000; transition: opacity .7s; }
 body.en .bubble { line-height: 1.5; }
 .bubble .who { display: block; font-size: 11px; letter-spacing: .3em; color: var(--amber); opacity: .8; margin-bottom: 2px; }
@@ -107,7 +107,7 @@ body.en .bubble { line-height: 1.5; }
 #toast { position: absolute; top: calc(64px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); font-size: 14px; letter-spacing: .2em; color: var(--amber); opacity: 0; transition: opacity .8s, transform .8s; text-align: center; text-shadow: 0 0 10px #000; white-space: nowrap; }
 #toast.on { opacity: 1; transform: translateX(-50%) translateY(6px); }
 #toast .red { color: #e98e82; }
-#hint { position: absolute; top: 46%; left: 50%; transform: translateX(-50%); font-size: 13px; letter-spacing: .25em; color: rgba(233,226,212,.6); transition: opacity 1.5s; opacity: 0; white-space: nowrap; text-shadow: 0 0 10px #000; }
+#hint { position: absolute; top: calc(70px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); font-size: 13px; letter-spacing: .25em; color: rgba(233,226,212,.6); transition: opacity 1.5s; opacity: 0; width: 92vw; text-align: center; text-shadow: 0 0 10px #000; }
 #hint.on { opacity: 1; }
 .remember-ring { position: absolute; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(233,142,130,.8); transform: translate(-50%,-50%); animation: ring 2.6s ease-out forwards; pointer-events: none; }
 @keyframes ring { to { width: 520px; height: 520px; opacity: 0; border-color: rgba(242,196,138,.2); } }

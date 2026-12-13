@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#120c08">
+<title>瓶中岛 · The Island in the Bottle</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="shop"></canvas>
+<canvas id="gl"></canvas>
+<div id="beamsweep"></div>
+<div id="vignette"></div>
+<div id="hud">
+  <div id="note"><div class="pin"></div><div id="note-text"></div></div>
+  <button id="jar"><span class="jar-ico"></span><span id="jar-label"></span> · <b id="jar-n">0</b></button>
+  <button id="learn"></button>
+  <div id="clock"><span id="sunmoon"></span><span id="clock-t"></span><div id="turn-hint"></div></div>
+  <div id="sub"><div id="sub-main"></div><div id="sub-alt"></div></div>
+  <div id="gloss"><div class="gw"></div><div class="gi"></div><div class="gz"></div></div>
+  <div id="jar-sheet"><div class="js-inner"><h3></h3><div class="js-list"></div><button class="js-close">×</button></div></div>
+</div>
+<div id="diary"><div class="d-inner" id="diary-inner"></div></div>
+<div id="title" class="on">
+  <div class="kicker" id="kicker"></div>
+  <h1 id="h1"></h1>
+  <p class="sub2" id="h2"></p>
+  <button id="begin"></button>
+  <div class="lang"><button data-lang="en">English</button> · <button data-lang="zh">中文</button></div>
+  <p class="phones" id="phones"></p>
+</div>
+<div id="fader"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

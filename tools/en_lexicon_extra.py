@@ -11,7 +11,7 @@ for l in open(sys.argv[2], encoding='utf8'):
     if p: lex.setdefault(p[0].lower(), p[1:])
 NAMES = {  # approximate Mandarin names with English phonemes
     'zhiwei': 'ʤ ˈ ɜ ɹ w ˌ A', 'zhou': 'ʤ ˈ O', 'che': 'ʧ ˈ ʌ', 'lin': 'l ˈ ɪ n', 'shen': 'ʃ ˈ ʌ n', 'wei': 'w ˈ A',
-    'a-che': 'ˈ ɑ ʧ ˌ ʌ', 'tidesound': 't ˈ I d s ˌ W n d',
+    'a-che': 'ˈ ɑ ʧ ˌ ʌ', 'tidesound': 't ˈ I d s ˌ W n d', 'xingfu': 'ʃ ˈ ɪ ŋ f u', 'lived': 'l ˈ ɪ v d', 'qinghe': 'ʧ ˈ ɪ ŋ h ʌ',
 }
 VOICELESS = set('p t k f θ'.split()); SIB = set('s z ʃ ʒ ʧ ʤ'.split())
 def plural(ph):

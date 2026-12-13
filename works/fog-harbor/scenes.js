@@ -32,7 +32,7 @@ export class Painter {
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
     this.dpr = dpr; this.W = w; this.H = h;
     // On portrait phones show a bit more height of the world (scale by height but cap width loss)
-    this.s = Math.max(h / DESIGN_H, Math.min(1, w / 900) * 0.75);
+    this.s = Math.min(h / DESIGN_H, w / 560);
     this.viewW = w / this.s; // visible width in design units
   }
   pal() { const P = {}; for (const k in PAL.night) P[k] = mix(PAL.night[k], PAL.dawn[k], this.tone); return P; }

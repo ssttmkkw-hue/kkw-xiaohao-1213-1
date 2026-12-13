@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0805">
+<title>死信处理局 · The Dead Letter Office</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="desk">
+  <div class="wood"></div>
+  <div class="lamp-pool"></div>
+  <button class="lamp" id="lamp" aria-label="lamp"><span class="shade"></span><span class="bulb"></span></button>
+  <div class="inkpot"></div>
+  <div class="pen"></div>
+  <div class="stamp-tool" id="stamp-tool"></div>
+  <button class="map-fold" id="map-btn" aria-label="map"><span></span></button>
+  <div class="tube" id="tube"></div>
+  <div id="stack"></div>
+  <div id="stage">
+    <div class="envelope" id="env">
+      <div class="env-face front"><div class="addr" id="env-addr"></div><div class="postmark" id="env-pm"></div><div class="stampbox"></div></div>
+      <div class="env-face back" id="env-back"></div>
+    </div>
+    <div class="letter" id="paper">
+      <div class="panel p1"><div class="lines" id="paper-lines"></div></div>
+      <div class="watermark" id="watermark"></div>
+    </div>
+    <div class="reply" id="reply"><textarea id="reply-in" maxlength="160"></textarea><div class="reply-sign"></div></div>
+  </div>
+  <div class="mapsheet" id="mapsheet"><svg id="map" viewBox="0 0 400 300"></svg><button class="map-close" id="map-close">×</button></div>
+  <div id="sub"><div id="sub-text"></div></div>
+  <div id="choices"></div>
+  <div class="log" id="log"><div class="log-inner" id="log-inner"></div></div>
+  <div id="title" class="on">
+    <div class="kicker" id="kicker"></div>
+    <h1 id="h1"></h1>
+    <p class="sub2" id="h2"></p>
+    <button id="begin"></button>
+    <div class="lang"><button data-lang="zh">中文</button> · <button data-lang="en">English</button></div>
+  </div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

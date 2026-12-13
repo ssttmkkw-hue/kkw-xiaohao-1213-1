@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a08">
+<title>可游历小说 · Explorable Novels</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  :root { --serif: 'FH Serif', 'EB Garamond', 'Songti SC', serif; --amber: #f2c48a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0d0a08; color: #efe6d6; font-family: var(--serif); }
+  body.en { --serif: 'EB Garamond', 'FH Serif', Georgia, serif; }
+  a { color: inherit; text-decoration: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  main { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 12vh 26px 80px; }
+  .kicker { letter-spacing: .5em; font-size: 12px; opacity: .5; }
+  h1 { font-weight: 400; font-size: clamp(38px, 9vw, 64px); letter-spacing: .25em; margin: 18px 0 10px; }
+  body.en h1 { letter-spacing: .01em; font-style: italic; }
+  .lede { opacity: .7; line-height: 1.9; max-width: 34em; margin: 0 0 9vh; }
+  body.en .lede { line-height: 1.6; font-size: 18px; }
+  .work { display: grid; grid-template-columns: 5.5em 1fr; gap: 0 20px; padding: 30px 0; border-top: 1px solid rgba(239,230,214,.12); }
+  .work .no { font-size: 13px; letter-spacing: .25em; opacity: .5; padding-top: 10px; }
+  .work h2 { font-weight: 400; font-size: clamp(24px, 6vw, 32px); margin: 0 0 4px; letter-spacing: .12em; transition: color .4s; }
+  body.en .work h2 { letter-spacing: .01em; }
+  .work .alt { font-style: italic; opacity: .5; font-size: 15px; }
+  .work p { line-height: 1.85; opacity: .78; margin: 12px 0 10px; }
+  body.en .work p { line-height: 1.55; font-size: 17px; }
+  .work .meta { font-size: 13px; opacity: .5; letter-spacing: .08em; }
+  .work .go { display: inline-block; margin-top: 14px; color: var(--amber); letter-spacing: .2em; border-bottom: 1px solid rgba(242,196,138,.4); padding-bottom: 2px; }
+  .work:hover h2 { color: var(--amber); }
+  .notes { margin-top: 8vh; font-size: 14px; line-height: 2; opacity: .55; }
+  .notes a { border-bottom: 1px solid rgba(239,230,214,.3); }
+  .lang { position: fixed; right: 20px; top: 18px; z-index: 2; font-size: 13px; opacity: .6; }
+  .lang button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 2px 4px; }
+  .lang .sel { color: var(--amber); }
+</style>
+</head>
+<body>
+<canvas id="fog"></canvas>
+<div class="lang"><button data-l="zh">中文</button>·<button data-l="en">English</button></div>
+<main>
+  <div class="kicker" data-zh="可游历小说 · 原型集" data-en="EXPLORABLE NOVELS · PROTOTYPES"></div>
+  <h1 data-zh="可游历小说" data-en="Explorable Novels"></h1>
+  <p class="lede" data-zh="一本可以聆听、可以走进去、可以由你改变结局的小说。戴上耳机，先听故事——不知不觉，你已经在那个世界里了。结束时，你经历过的事会被重新写成一章属于你的小说，再读给你听。" data-en="A novel you can listen to, walk into, and change. Put on headphones and let the story begin—before long you will find you are inside it. When it ends, what you actually did is written back into a chapter of its own, and read aloud to you."></p>
+
+  <a class="work" href="works/fog-harbor/">
+    <div class="no" data-zh="第一卷" data-en="VOL. I"></div>
+    <div>
+      <h2 data-zh="雾港来信" data-en="Letters from Fog Harbor"></h2>
+      <div class="alt" data-zh="Letters from Fog Harbor" data-en="雾港来信"></div>
+      <p data-zh="一封退回了七次的信，把你带到一座被雾吞掉的港口。午夜到凌晨三点之间，你可以去任何地方，对任何人说任何话。这个镇子正在忘记一个人——要不要让他们想起来，由你决定。" data-en="A letter returned seven times brings you to a harbor swallowed by fog. Between midnight and three in the morning you may go anywhere and say anything to anyone. The town is forgetting someone. Whether it remembers is up to you."></p>
+      <div class="meta" data-zh="主作品 · 15–25 分钟 · 横版漫游 + 自由输入 + 多结局 + 你的故事章节" data-en="Flagship · 15–25 min · side-scrolling walk + free text + many endings + your own chapter"></div>
+      <span class="go" data-zh="进入雾港" data-en="Enter the harbor"></span>
+    </div>
+  </a>
+
+  <a class="work" href="works/dead-letters/">
+    <div class="no" data-zh="序章" data-en="PROLOGUE"></div>
+    <div>
+      <h2 data-zh="死信处理局" data-en="The Dead Letter Office"></h2>
+      <div class="alt" data-zh="The Dead Letter Office" data-en="死信处理局"></div>
+      <p data-zh="凌晨一点，你是死信处理局唯一值夜班的人。三封无法投递的信：一封要对着灯看，一封要你替收件人回信，一封要在地图上追着它搬家。天亮前，第四封信到了。" data-en="One in the morning, and you are the last clerk on the night shift. Three undeliverable letters: one must be held to the lamp, one must be answered on the addressee’s behalf, one must be followed across a map. Before dawn, a fourth arrives."></p>
+      <div class="meta" data-zh="原型 B · 6–8 分钟 · 物件剧场：信、灯、地图、印章" data-en="Prototype B · 6–8 min · object theatre: letters, lamp, map, rubber stamps"></div>
+      <span class="go" data-zh="开始值班" data-en="Begin the shift"></span>
+    </div>
+  </a>
+
+  <a class="work" href="works/bottle-island/">
+    <div class="no" data-zh="别卷" data-en="ASIDE"></div>
+    <div>
+      <h2 data-zh="瓶中岛" data-en="The Island in the Bottle"></h2>
+      <div class="alt" data-zh="The Island in the Bottle" data-en="瓶中岛"></div>
+      <p data-zh="旧货店架子上的玻璃瓶里，有一座岛，岛上还住着一位看灯塔的老人。你转动瓶子，岛上的一天就跟着转动。她管你叫“月亮”。英语有声书 + 可以拿在手里的世界：点一个词，它就进了你的词罐。" data-en="In a glass bottle on a junk-shop shelf there is an island, and on it an old lighthouse keeper who calls you “Moon”. Turn the bottle and the island’s day turns with it. An English audiobook you can hold in your hand: tap a word and it goes into your word jar."></p>
+      <div class="meta" data-zh="原型 C · 6–10 分钟 · 可旋转 3D 微缩世界 · 英语学习" data-en="Prototype C · 6–10 min · a 3D diorama you turn · English listening"></div>
+      <span class="go" data-zh="拿起瓶子" data-en="Pick up the bottle"></span>
+    </div>
+  </a>
+
+  <div class="notes" data-zh="研发文档：<a href='docs/01-research.md'>创意与媒介研究</a> · <a href='docs/02-architecture.md'>可复用架构</a> · <a href='docs/03-findings.md'>测试、对比与下一步</a><br>语音为离线神经 TTS 预生成（Kokoro, Apache-2.0）；字体 Noto Serif SC / 霞鹜文楷 / EB Garamond（OFL）。全部故事、美术与音乐为原创或程序生成。" data-en="Notes: <a href='docs/01-research.md'>concepts & media study</a> · <a href='docs/02-architecture.md'>reusable architecture</a> · <a href='docs/03-findings.md'>tests, comparison, next steps</a><br>Voices are pre-generated with offline neural TTS (Kokoro, Apache-2.0); fonts Noto Serif SC / LXGW WenKai / EB Garamond (OFL). All stories, art and music are original or procedural."></div>
+</main>
+<script>
+  let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+  function apply() {
+    document.body.classList.toggle('en', lang === 'en'); document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-zh]').forEach(e => { e.innerHTML = e.dataset[lang]; });
+    document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('sel', b.dataset.l === lang));
+    document.querySelectorAll('a.work').forEach(a => { const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('lang', lang); a.href = u.pathname + u.search; });
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.l; localStorage.setItem('fh:lang', lang); localStorage.setItem('bi:lang', lang); apply(); });
+  apply();
+  // slow drifting fog behind the table of contents
+  const c = document.getElementById('fog'), g = c.getContext('2d'); let W, H, blobs = [];
+  function size() { W = c.width = innerWidth / 2; H = c.height = innerHeight / 2; blobs = Array.from({ length: 14 }, (_, i) => ({ x: Math.random() * W, y: H * (0.3 + Math.random() * 0.8), r: 80 + Math.random() * 160, v: 2 + Math.random() * 5 })); }
+  size(); addEventListener('resize', size);
+  let last = performance.now();
+  (function f(now) {
+    const dt = (now - last) / 1000; last = now;
+    g.clearRect(0, 0, W, H);
+    const glow = g.createRadialGradient(W * 0.82, H * 0.12, 0, W * 0.82, H * 0.12, W * 0.5); glow.addColorStop(0, 'rgba(255,200,130,.10)'); glow.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    for (const b of blobs) { b.x += b.v * dt; if (b.x - b.r > W) b.x = -b.r; const r = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r); r.addColorStop(0, 'rgba(150,160,170,.06)'); r.addColorStop(1, 'rgba(150,160,170,0)'); g.fillStyle = r; g.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2); }
+    requestAnimationFrame(f);
+  })(last);
+</script>
+</body>
+</html>
