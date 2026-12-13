@@ -161,6 +161,8 @@ hr{border:0;border-top:1px solid #d9d1c1;margin:2.5em 0}
 </table>
 <h3>2.4 服务器</h3>
 <p><code>/api/health</code>（无 key 时 <code>{"llm":false}</code>）、<code>/api/intent</code>（无服务商时 503）、静态文件 200、<code>/server/*</code> 403、路径穿越 404、每 IP 每分钟 30 次限流、64 KB 请求体上限：均已验证。</p>
+<h3>2.5 部署（claude.ai artifact）</h3>
+<p>在 artifact 查看器里实测：目录页正常显示；页内跳转进入各作品正常；《死信处理局》与《雾港来信》开场的配音以 Range 请求（206）逐句取回，字幕同步推进；控制台无错误。《瓶中岛》需要 WebGL，查看器的检查环境关闭了 WebGL，<strong>未能在查看器里验证</strong>（本地 Chromium 中已完整测试）。</p>
 <h2>3. 没有验证的部分（如实说明）</h2>
 <ul>
 <li><strong>真实大模型</strong>：本环境没有 Anthropic 或 DashScope 的 key，<code>anthropic</code> 与 <code>dashscope</code> 适配器<strong>只按官方 SDK 和接口文档编写，没有端到端运行过</strong>。只有 <code>mock</code> 服务商跑通了整条管线（请求 → 白名单校验 → 前端呈现）。</li>
