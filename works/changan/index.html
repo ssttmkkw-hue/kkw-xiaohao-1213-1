@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0907">
+<meta name="description" content="可游历话本《上元夜》：茶馆里一段说了四十年的书。醒木一响，你走进开元年间的长安灯市，也许能改写那个结局。">
+<title>上元夜 · 可游历话本</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="world"></canvas>
+  <div id="grain"></div>
+
+  <section id="title" class="layer on">
+    <div class="t-inner">
+      <h1 id="t-name">上元夜</h1>
+      <div class="t-seal">可游历<br>话本</div>
+      <p class="t-sub">茶馆里一段说了四十年的书</p>
+      <div class="t-actions">
+        <button class="t-btn primary" data-act="start">入座听书</button>
+        <button class="t-btn" data-act="continue" hidden>接着上回</button>
+        <button class="t-btn ghost" data-act="shelf">我的话本</button>
+      </div>
+      <p class="t-foot">戴上耳机 · 轻触开始</p>
+      <a class="t-home" href="../../index.html">← 书架</a>
+    </div>
+  </section>
+
+  <section id="stage" class="layer">
+    <div class="st-who" id="st-who"></div>
+    <div class="st-text" id="st-text"></div>
+    <div class="st-hint" id="st-hint">轻触跳过本句</div>
+  </section>
+
+  <section id="hud" class="layer">
+    <button id="incense" aria-label="书页">
+      <span class="stick"><i class="ash"></i><i class="ember"></i></span>
+      <span id="geng">一更一点</span>
+    </button>
+    <div id="top-right">
+      <span id="ai-badge"></span>
+      <button id="btn-sound" aria-label="声音">♪</button>
+      <button id="btn-menu" aria-label="书页">≡</button>
+    </div>
+    <div id="pi"></div>
+    <div id="labels"></div>
+    <div id="bubbles"></div>
+    <div id="subtitle"><div class="sub-echo" id="sub-echo"></div><div class="sub-text" id="sub-text"></div></div>
+    <div id="dialog"></div>
+    <form id="intent" autocomplete="off"><span class="pen">✎</span><input id="intent-in" enterkeyhint="send" placeholder="我想……"><button type="submit" aria-label="送出">↵</button></form>
+    <div id="toast"></div>
+    <div id="hint"></div>
+  </section>
+
+  <section id="huimu" class="layer"><div class="hm-card"><div class="hm-no" id="hm-no"></div><div class="hm-title" id="hm-title"></div><div class="hm-seal">上元</div></div></section>
+
+  <section id="journal" class="layer">
+    <div class="j-page">
+      <button class="close" data-close>×</button>
+      <h2>书页</h2>
+      <div class="j-time" id="j-time"></div>
+      <h3>书中人</h3>
+      <ul id="j-people"></ul>
+      <h3>随身</h3>
+      <ul id="j-items"></ul>
+      <h3>心思</h3>
+      <ul id="j-thoughts"></ul>
+      <div class="j-menu">
+        <button data-act="save">记下</button>
+        <button data-act="speed">语速</button>
+        <button data-act="quit">回到书场</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="note" class="layer">
+    <div class="jian"><div class="jian-lines" id="jian-lines"></div></div>
+    <p class="note-hint" id="note-hint"></p>
+  </section>
+
+  <section id="craft" class="layer">
+    <div class="craft-wrap">
+      <svg id="craft-svg" viewBox="0 0 320 240"></svg>
+      <p class="craft-hint">轻触竹骨，一片一片地糊上纸</p>
+    </div>
+  </section>
+
+  <section id="gauze" class="layer">
+    <div class="gauze"><div class="gauze-lines" id="gauze-lines"></div></div>
+  </section>
+
+  <section id="choice" class="layer"><div class="choice-inner" id="choice-inner"></div></section>
+
+  <section id="cinema" class="layer">
+    <div class="bar top"></div><div class="bar bottom"></div>
+    <div class="cine-text" id="cine-text"></div>
+  </section>
+
+  <section id="chronicle" class="layer">
+    <div class="ch-scroll" id="ch-scroll"><article class="page" id="chron-page"></article></div>
+    <div class="chron-actions" id="chron-actions"></div>
+    <div class="chron-listen" id="chron-listen"></div>
+  </section>
+
+  <section id="shelf" class="layer"><div class="shelf-inner" id="shelf-inner"></div></section>
+  <div id="ink"></div>
+  <div id="fader"></div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

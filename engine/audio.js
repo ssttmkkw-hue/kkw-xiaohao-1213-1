@@ -125,6 +125,21 @@ export class AudioDirector {
       let k = 0;
       const tick = () => { this._click(k++ % 2 ? 2600 : 3100, 0.015, 0.09, out); L.timers.push(setTimeout(tick, 1000)); };
       tick();
+    } else if (name === 'crowd') {
+      // a festival crowd far off: murmur band + now and then a laugh-like formant blip
+      const n = this._noiseSrc(), bp = this._filter('bandpass', 520, 0.9), g = this._gain(0.5);
+      n.connect(bp); bp.connect(g); g.connect(out);
+      const swell = () => { g.gain.setTargetAtTime(0.3 + Math.random() * 0.4, this.now, 0.8); L.timers.push(setTimeout(swell, 900 + Math.random() * 1800)); };
+      swell();
+      const voice = () => {
+        const t = this.now, o = ctx.createOscillator(), f = this._filter('bandpass', 900 + Math.random() * 700, 6), vg = this._gain(0);
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(160 + Math.random() * 160, t); o.frequency.linearRampToValueAtTime(130 + Math.random() * 200, t + 0.35);
+        o.connect(f); f.connect(vg); vg.connect(out);
+        vg.gain.linearRampToValueAtTime(0.012 + Math.random() * 0.012, t + 0.06); vg.gain.linearRampToValueAtTime(0, t + 0.4);
+        o.start(t); o.stop(t + 0.45);
+        L.timers.push(setTimeout(voice, 300 + Math.random() * 1400));
+      };
+      voice();
     } else if (name === 'room') {
       // low room tone + faint electrical hum (radio/lamp)
       const n = this._noiseSrc(), lp = this._filter('lowpass', 250), g = this._gain(0.35);
@@ -198,6 +213,57 @@ export class AudioDirector {
     o.start(t); o.stop(t + 0.6);
     setTimeout(() => this._click(160, 0.18, 0.4), open ? 50 : 520);
   }
+  // 更鼓 / 晓鼓: a low membrane drum. n strikes, spaced.
+  drum({ n = 1, gap = 0.9, gain = 0.5, dist = 0.4 } = {}) {
+    if (!this.ctx) return;
+    for (let i = 0; i < n; i++) {
+      const ctx = this.ctx, t = this.now + i * gap;
+      const o = ctx.createOscillator(), g = this._gain(0), lp = this._filter('lowpass', 900 - dist * 500);
+      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.5);
+      o.connect(g); g.connect(lp); lp.connect(this.sfxBus);
+      const send = this._gain(0.4 + dist); lp.connect(send); send.connect(this.reverb);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain * (1 - dist * 0.5), t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.start(t); o.stop(t + 1.5);
+      setTimeout(() => this._click(300, 0.06, 0.25 * gain), i * gap * 1000);
+    }
+  }
+  // 醒木: a hard wooden block on a table, with the room answering
+  clap(gain = 0.9) {
+    if (!this.ctx) return;
+    this._click(1800, 0.05, gain * 0.9); this._click(700, 0.09, gain * 0.7); this._click(4200, 0.02, gain * 0.4);
+    const ctx = this.ctx, t = this.now, o = ctx.createOscillator(), g = this._gain(0);
+    o.frequency.value = 620; o.connect(g); g.connect(this.sfxSend);
+    g.gain.setValueAtTime(gain * 0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o.start(t); o.stop(t + 0.15);
+  }
+  // A plucked string (Karplus–Strong), pipa-like; slide = semitones of 滑音 after the attack
+  pluck(freq, { vol = 0.12, when = 0, slide = 0, bus, dur = 2.2 } = {}) {
+    if (!this.ctx) return;
+    const ctx = this.ctx, sr = ctx.sampleRate, len = Math.floor(sr * dur);
+    const key = Math.round(freq);
+    this._ks = this._ks || new Map();
+    let buf = this._ks.get(key);
+    if (!buf) {
+      buf = ctx.createBuffer(1, len, sr); const d = buf.getChannelData(0);
+      const p = Math.max(2, Math.round(sr / freq)); const ring = new Float32Array(p);
+      for (let i = 0; i < p; i++) ring[i] = (Math.random() * 2 - 1) * (i < p * 0.5 ? 1 : 0.6);
+      let idx = 0, prev = 0;
+      for (let i = 0; i < len; i++) { const cur = ring[idx]; const nx = 0.996 * 0.5 * (cur + prev); prev = cur; ring[idx] = nx; d[i] = cur; idx = (idx + 1) % p; }
+      if (this._ks.size > 60) this._ks.clear();
+      this._ks.set(key, buf);
+    }
+    const t = this.now + when, src = ctx.createBufferSource(); src.buffer = buf;
+    if (slide) { src.playbackRate.setValueAtTime(1, t + 0.12); src.playbackRate.linearRampToValueAtTime(Math.pow(2, slide / 12), t + 0.45); }
+    const g = this._gain(vol), lp = this._filter('lowpass', 3800);
+    src.connect(lp); lp.connect(g); g.connect(bus || this.musicBus);
+    src.start(t); src.stop(t + dur);
+  }
+  // a short pentatonic run, as when a pipa starts up in the next room
+  pluckRun(root = 293.66) {
+    const sc = [0, 2, 4, 7, 9, 12, 14];
+    let st = 0;
+    for (let i = 0; i < 6; i++) { st = sc[Math.min(sc.length - 1, i + (Math.random() < 0.3 ? 1 : 0))]; this.pluck(root * Math.pow(2, st / 12), { vol: 0.07, when: i * 0.11 + Math.random() * 0.02, bus: this.sfxBus, slide: i === 5 ? -2 : 0 }); }
+  }
+
   paper() { if (!this.ctx) return; for (let i = 0; i < 6; i++) setTimeout(() => this._click(2500 + Math.random() * 4000, 0.03 + Math.random() * 0.05, 0.06), i * 35 + Math.random() * 40); }
   whoosh(dur = 1.2, vol = 0.25) {
     if (!this.ctx) return;
@@ -254,7 +320,8 @@ export class AudioDirector {
       const sc = m.scale || [0, 3, 5, 7, 10];
       const oct = Math.random() < 0.3 ? 2 : 1;
       const st = sc[Math.floor(Math.random() * sc.length)] + 12 * (oct - 1);
-      this.note(m.root * Math.pow(2, st / 12), { vol: 0.05 + Math.random() * 0.05, dur: 4 });
+      if (m.voice === 'pluck') this.pluck(m.root * Math.pow(2, st / 12), { vol: 0.07 + Math.random() * 0.05, slide: Math.random() < 0.18 ? (Math.random() < 0.5 ? 2 : -2) : 0 });
+      else this.note(m.root * Math.pow(2, st / 12), { vol: 0.05 + Math.random() * 0.05, dur: 4 });
       if (Math.random() < 0.25) this.note(m.root * Math.pow(2, (st + (sc[2] || 7)) / 12) / 2, { vol: 0.04, dur: 5, when: 0.02 });
     }
     this._musicTimer = setTimeout(() => this._musicStep(), tempo * 1000 * (0.6 + Math.random() * 0.8));

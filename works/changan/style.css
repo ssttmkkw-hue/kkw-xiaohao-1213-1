@@ -1,0 +1,228 @@
+:root {
+  --ink: #ece4d4; --ink-dim: rgba(236, 228, 212, .55); --gold: #f0c890; --verm: #c2402e; --verm-soft: #e0846f;
+  --paper: #efe5cf; --paper-ink: #2a211b;
+  --serif: 'FH Serif', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --hand: 'FH Hand', 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', var(--serif);
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #070506; color: var(--ink); font-family: var(--serif); overflow: hidden; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+#app { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: filter 2.6s ease, transform 2.6s cubic-bezier(.2,.7,.2,1); }
+#world.blur { filter: blur(10px) brightness(.5) saturate(.8); transform: scale(1.08); }
+#world.soft { filter: blur(6px) brightness(.55); transform: scale(1.05); }
+#grain { position: absolute; inset: -50%; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite; }
+@keyframes grain { 0%{transform:translate(0,0)} 33%{transform:translate(-3%,2%)} 66%{transform:translate(2%,-3%)} 100%{transform:translate(0,0)} }
+.layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 1.1s ease; }
+.layer.on { opacity: 1; pointer-events: auto; }
+#fader { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1s ease; }
+#fader.on { opacity: 1; }
+#fader.paper { background: #efe5cf; }
+/* 墨晕：醒木落下时，一团墨从中心化开，盖住画面；入书后再从中心退开 */
+#ink { position: absolute; inset: 0; pointer-events: none; background: #050405; opacity: 0;
+  -webkit-mask-image: radial-gradient(circle at 50% 55%, #000 var(--r, 0%), transparent calc(var(--r, 0%) + 18%));
+  mask-image: radial-gradient(circle at 50% 55%, #000 var(--r, 0%), transparent calc(var(--r, 0%) + 18%)); }
+#ink.on { opacity: 1; }
+#ink.hole { -webkit-mask-image: radial-gradient(circle at 50% 55%, transparent var(--r, 0%), #000 calc(var(--r, 0%) + 22%)); mask-image: radial-gradient(circle at 50% 55%, transparent var(--r, 0%), #000 calc(var(--r, 0%) + 22%)); }
+
+/* ───────── 封面：竖排书名 + 朱印 ───────── */
+#title { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 50%, rgba(7,5,6,.1), rgba(7,5,6,.75) 72%); }
+.t-inner { position: relative; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: clamp(28px, 7vw, 64px); align-items: start; padding: 24px; }
+#t-name { grid-row: 1 / 3; writing-mode: vertical-rl; font-weight: 400; font-size: clamp(64px, 16vw, 120px); letter-spacing: .28em; margin: 0; color: #f3ead8; text-shadow: 0 0 46px rgba(240,200,144,.28); animation: breathe 7s ease-in-out infinite; }
+@keyframes breathe { 50% { text-shadow: 0 0 70px rgba(240,200,144,.45); } }
+.t-seal { position: absolute; left: calc(50% - .5em); top: 0; display: none; }
+.t-inner .t-seal { position: static; display: grid; place-items: center; width: 58px; height: 58px; border: 2px solid rgba(194,64,46,.85); color: rgba(214,80,60,.95); font-family: var(--hand); font-size: 15px; line-height: 1.15; text-align: center; border-radius: 4px; transform: rotate(-4deg); margin-top: 6px; background: rgba(194,64,46,.08); }
+.t-sub { grid-column: 2; writing-mode: vertical-rl; color: var(--ink-dim); letter-spacing: .35em; font-size: 15px; margin: 18px 0 0; height: 14em; }
+.t-actions { grid-column: 1 / 3; display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 40px; }
+.t-btn { font-size: 18px; letter-spacing: .3em; padding: 10px 26px; position: relative; transition: color .4s; }
+.t-btn.primary { color: var(--gold); }
+.t-btn.primary::before { content: ''; position: absolute; left: -6px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #f2b070; box-shadow: 0 0 22px 9px rgba(242,150,90,.35); animation: ember 3s ease-in-out infinite; }
+@keyframes ember { 50% { opacity: .35; } }
+.t-btn.ghost { color: var(--ink-dim); font-size: 14px; }
+.t-foot { grid-column: 1 / 3; text-align: center; margin-top: 30px; font-size: 12px; color: rgba(236,228,212,.4); letter-spacing: .3em; }
+.t-home { position: fixed; left: 16px; top: calc(14px + var(--safe-t)); color: var(--ink-dim); font-size: 13px; letter-spacing: .2em; text-decoration: none; opacity: .6; }
+
+/* ───────── 书场：说书人的字幕 ───────── */
+#stage { pointer-events: none; }
+#stage.on { pointer-events: auto; }
+.st-who { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(23vh + 3.2em + var(--safe-b)); font-size: 12px; letter-spacing: .5em; color: var(--gold); opacity: .7; }
+.st-text { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(13vh + var(--safe-b)); width: min(720px, 88vw); text-align: center; font-size: clamp(18px, 4.7vw, 24px); line-height: 1.95; text-shadow: 0 0 16px #000, 0 0 3px #000; min-height: 3.9em; display: flex; align-items: flex-end; justify-content: center; }
+.st-text.n { font-family: var(--hand); color: #e9dfcf; }
+.st-text.poem { letter-spacing: .25em; color: #f4e6c8; }
+.st-hint { position: absolute; bottom: calc(22px + var(--safe-b)); left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: .3em; color: rgba(236,228,212,.3); }
+.rv { opacity: 0; transition: opacity .5s ease, filter .5s ease; filter: blur(3px); }
+.rv.on { opacity: 1; filter: blur(0); }
+
+/* ───────── HUD ───────── */
+#hud { pointer-events: none; }
+#hud.on > * { pointer-events: auto; }
+#hud #labels, #hud #bubbles, #hud #subtitle, #hud #toast, #hud #hint, #hud #pi { pointer-events: none; }
+/* 一炷香：烧到底，天就亮了 */
+#incense { position: absolute; left: 16px; top: calc(12px + var(--safe-t)); display: flex; align-items: center; gap: 10px; color: var(--gold); }
+#incense .stick { position: relative; width: 4px; height: 52px; background: linear-gradient(#6a4a2a, #3a2716); border-radius: 2px; }
+#incense .ash { position: absolute; left: 0; right: 0; top: 0; height: var(--burn, 0%); background: linear-gradient(rgba(200,190,180,.0), rgba(200,190,180,.5)); }
+#incense .ember { position: absolute; left: -1px; width: 6px; height: 6px; border-radius: 50%; top: calc(var(--burn, 0%) - 3px); background: #ff8a50; box-shadow: 0 0 10px 3px rgba(255,120,60,.6); animation: emb 2.4s ease-in-out infinite; }
+@keyframes emb { 50% { opacity: .55; } }
+#geng { font-size: 15px; letter-spacing: .2em; writing-mode: vertical-rl; text-shadow: 0 0 8px #000; }
+#incense.urgent #geng { color: #ffa080; animation: urg 1.4s ease-in-out infinite; }
+@keyframes urg { 50% { opacity: .5; } }
+#top-right { position: absolute; right: 14px; top: calc(14px + var(--safe-t)); display: flex; gap: 16px; align-items: center; color: var(--ink-dim); font-size: 18px; }
+#ai-badge { font-size: 11px; letter-spacing: .15em; opacity: .6; }
+#btn-sound.off { text-decoration: line-through; }
+
+/* 眉批：说书人跳出书外说的话，朱笔竖写在页眉 */
+#pi { position: absolute; right: clamp(14px, 4vw, 40px); top: calc(64px + var(--safe-t)); max-height: 46vh; writing-mode: vertical-rl; font-family: var(--hand); font-size: clamp(15px, 3.9vw, 18px); line-height: 1.75; letter-spacing: .12em; color: #ef8f78; text-shadow: 0 0 10px #000, 0 0 2px #000; opacity: 0; transition: opacity 1s; }
+#pi.on { opacity: 1; }
+#pi::before { content: '批'; display: inline-block; font-size: 11px; border: 1px solid rgba(239,143,120,.7); padding: 3px 1px; margin-bottom: 8px; letter-spacing: 0; }
+
+#subtitle { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(94px + var(--safe-b)); width: min(760px, 92vw); text-align: center; }
+.sub-text { font-size: clamp(16px, 4.1vw, 20px); line-height: 1.85; text-shadow: 0 0 12px #000, 0 0 28px #000, 0 1px 2px #000; min-height: 1em; transition: opacity .8s; }
+.sub-text.fade { opacity: 0; }
+.sub-echo { font-family: var(--hand); color: var(--gold); opacity: .75; font-size: 15px; margin-bottom: 8px; transition: opacity 1s; }
+.sub-echo.fade { opacity: 0; }
+
+.bubble { position: absolute; width: max-content; max-width: min(340px, 80vw); transform: translate(-50%, -100%); font-size: clamp(15px, 3.9vw, 18px); line-height: 1.75; text-align: left; color: #f6ecdc;
+  background: radial-gradient(closest-side, rgba(8,6,8,.66), rgba(8,6,8,.4) 55%, rgba(8,6,8,0)); padding: 18px 26px; text-shadow: 0 0 10px #000; transition: opacity .7s; }
+.bubble .who { display: block; font-size: 11px; letter-spacing: .3em; color: var(--gold); opacity: .85; margin-bottom: 2px; }
+.bubble.heng .who { color: var(--verm-soft); }
+.bubble.fade { opacity: 0; }
+
+.spot-label { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; transition: opacity .5s; }
+.spot-label .nm { display: block; font-size: 12px; letter-spacing: .3em; color: rgba(240,200,144,.85); text-shadow: 0 0 8px #000; }
+.spot-label .verbs { display: flex; gap: 6px; justify-content: center; margin-top: 6px; pointer-events: auto; }
+.spot-label .verbs button { font-size: 14px; padding: 6px 12px; color: #f6ecdc; border-bottom: 1px solid rgba(240,200,144,.45); background: rgba(8,6,8,.55); letter-spacing: .1em; }
+
+#dialog { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(76px + var(--safe-b)); width: min(560px, 94vw); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; opacity: 0; pointer-events: none; transition: opacity .5s; }
+#dialog.on { opacity: 1; pointer-events: auto; }
+#dialog button { font-size: 15px; padding: 7px 4px; color: rgba(246,236,220,.9); border-bottom: 1px dashed rgba(240,200,144,.35); text-shadow: 0 0 8px #000; }
+#dialog button.key { color: var(--gold); }
+#dialog button.bye { color: var(--ink-dim); border: 0; }
+#dialog button::before { content: '— '; opacity: .4; }
+#hud.speaking #dialog { opacity: .15; pointer-events: none; }
+
+#intent { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(18px + var(--safe-b)); width: min(560px, 92vw); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(236,228,212,.22); padding: 6px 4px; transition: border-color .4s, opacity .4s; }
+#intent:focus-within { border-color: rgba(240,200,144,.7); }
+#intent .pen { color: var(--gold); opacity: .7; }
+#intent input { flex: 1; background: none; border: 0; outline: 0; color: var(--ink); font-family: var(--hand); font-size: 16px; min-width: 0; }
+#intent input::placeholder { color: rgba(236,228,212,.32); }
+#intent button { color: var(--ink-dim); font-size: 16px; padding: 0 4px; }
+#hud.cine #intent, #hud.cine #dialog, #hud.cine #incense, #hud.cine #top-right { opacity: 0; pointer-events: none; }
+
+#toast { position: absolute; top: calc(70px + var(--safe-t)); left: 50%; transform: translateX(-50%); font-size: 14px; letter-spacing: .2em; color: var(--gold); opacity: 0; transition: opacity .8s, transform .8s; text-align: center; text-shadow: 0 0 10px #000; max-width: 70vw; }
+#toast.on { opacity: 1; transform: translateX(-50%) translateY(6px); }
+#toast .red { color: var(--verm-soft); }
+#hint { position: absolute; top: calc(110px + var(--safe-t)); left: 50%; transform: translateX(-50%); font-size: 13px; letter-spacing: .25em; color: rgba(236,228,212,.6); transition: opacity 1.5s; opacity: 0; width: 80vw; text-align: center; text-shadow: 0 0 10px #000; }
+#hint.on { opacity: 1; }
+
+/* ───────── 回目卡 ───────── */
+#huimu { display: flex; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(5,4,5,.55), transparent 70%); }
+.hm-card { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 18px; transform: translateY(16px); transition: transform 1.6s cubic-bezier(.2,.8,.2,1); }
+#huimu.on .hm-card { transform: none; }
+.hm-no { writing-mode: vertical-rl; font-size: 14px; letter-spacing: .5em; color: var(--ink-dim); }
+.hm-title { writing-mode: vertical-rl; font-size: clamp(28px, 7vw, 40px); letter-spacing: .3em; color: #f3ead8; text-shadow: 0 0 30px rgba(240,200,144,.3); }
+.hm-seal { align-self: flex-end; width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid rgba(194,64,46,.85); color: rgba(214,80,60,.95); font-family: var(--hand); font-size: 11px; line-height: 1; writing-mode: vertical-rl; }
+
+/* ───────── 书页（手记） ───────── */
+#journal { background: rgba(4,3,4,.6); display: flex; align-items: center; justify-content: center; }
+.j-page { position: relative; width: min(440px, 92vw); max-height: 88vh; overflow: auto; padding: 28px 28px 22px; background: linear-gradient(170deg, #ece2cb, #dccdb0); color: var(--paper-ink); box-shadow: 0 30px 80px rgba(0,0,0,.6); font-family: var(--hand); }
+.j-page h2 { font-weight: 400; margin: 0 0 4px; letter-spacing: .4em; font-size: 20px; }
+.j-page h3 { font-weight: 400; font-size: 13px; letter-spacing: .3em; margin: 18px 0 8px; opacity: .6; }
+.j-page h3::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--verm); margin-right: 8px; vertical-align: 1px; }
+.j-time { font-size: 13px; opacity: .6; }
+.j-page ul { list-style: none; padding: 0; margin: 0; font-size: 15px; line-height: 1.75; }
+.j-page li small { opacity: .55; margin-left: .6em; }
+.j-page li.dim { opacity: .4; }
+.j-page .close { position: absolute; right: 14px; top: 10px; font-size: 24px; opacity: .5; }
+.j-menu { display: flex; gap: 18px; margin-top: 22px; font-size: 13px; opacity: .7; flex-wrap: wrap; }
+.j-menu button { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ───────── 花笺：竖写，薛涛笺一样的桃红纸 ───────── */
+#note { background: rgba(3,2,3,.76); display: flex; flex-direction: column; align-items: center; justify-content: center; perspective: 1200px; }
+.jian { width: min(380px, 84vw); height: min(520px, 70vh); padding: 34px 26px; color: #3a1f17; font-family: var(--hand);
+  background: linear-gradient(160deg, #f1d2c4, #e7bcab); box-shadow: 0 30px 90px rgba(0,0,0,.7), inset 0 0 50px rgba(150,70,50,.25);
+  background-image: repeating-linear-gradient(90deg, transparent 0 41px, rgba(150,60,40,.16) 41px 42px), linear-gradient(160deg, #f1d2c4, #e7bcab);
+  transform-origin: 100% 50%; transform: rotateY(-75deg); transition: transform 1.5s cubic-bezier(.2,.8,.2,1); display: flex; justify-content: flex-end; }
+#note.on .jian { transform: rotateY(0); }
+.jian-lines { writing-mode: vertical-rl; font-size: clamp(17px, 4.5vw, 21px); line-height: 42px; letter-spacing: .14em; height: 100%; }
+.jian-lines p { margin: 0; }
+.jian-lines p.sign { margin-top: auto; padding-top: 3em; text-align: end; }
+.jian-lines .rv { filter: none; transition: opacity .35s ease; }
+.note-hint { color: var(--ink-dim); font-size: 13px; letter-spacing: .25em; margin-top: 18px; min-height: 1em; }
+
+/* ───────── 扎灯 ───────── */
+#craft { background: rgba(3,2,3,.72); display: flex; align-items: center; justify-content: center; }
+.craft-wrap { text-align: center; }
+#craft-svg { width: min(420px, 88vw); height: auto; touch-action: manipulation; }
+#craft-svg .rib { fill: rgba(255,255,255,0.001); stroke: rgba(190,160,110,.7); stroke-width: 1.2; cursor: pointer; transition: fill .6s; }
+#craft-svg .rib.done { fill: rgba(255,232,200,.85); stroke: rgba(190,160,110,.3); }
+#craft-svg .rib.next { stroke: rgba(240,200,144,1); stroke-width: 2; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { stroke-opacity: .35; } }
+.craft-hint { color: var(--ink-dim); font-size: 13px; letter-spacing: .25em; margin-top: 10px; }
+
+/* ───────── 素纱灯 ───────── */
+#gauze { background: rgba(3,2,3,.7); display: flex; align-items: center; justify-content: center; }
+.gauze { width: min(260px, 64vw); height: min(380px, 60vh); border-radius: 46% / 22%; display: flex; justify-content: center; align-items: center;
+  background: radial-gradient(ellipse at 50% 55%, rgba(255,240,215,.95), rgba(236,222,196,.85) 55%, rgba(200,184,160,.7)); box-shadow: 0 0 80px 20px rgba(255,214,160,.25); color: #2a211b; font-family: var(--hand); }
+.gauze-lines { writing-mode: vertical-rl; font-size: clamp(18px, 4.8vw, 22px); line-height: 2.2; letter-spacing: .15em; }
+.gauze-lines p { margin: 0; }
+
+/* ───────── 选择 ───────── */
+#choice { display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(110px + var(--safe-b)); background: linear-gradient(to top, rgba(0,0,0,.6), transparent 50%); }
+.choice-inner { display: flex; gap: 34px; }
+.choice-inner button { font-size: 18px; letter-spacing: .2em; padding: 10px 6px; border-bottom: 1px solid rgba(240,200,144,.6); color: #f6ecdc; text-shadow: 0 0 10px #000; }
+.choice-inner button.quiet { border-color: rgba(236,228,212,.25); color: var(--ink-dim); }
+
+/* ───────── 结局演出 ───────── */
+#cinema { pointer-events: none; }
+#cinema .bar { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height 1.6s ease; }
+#cinema .bar.top { top: 0; } #cinema .bar.bottom { bottom: 0; }
+#cinema.on .bar { height: 11vh; }
+.cine-text { position: absolute; left: 50%; bottom: calc(14vh + 10px); transform: translateX(-50%); width: min(760px, 90vw); text-align: center; font-size: clamp(18px, 4.6vw, 24px); line-height: 1.9; text-shadow: 0 0 16px #000, 0 0 3px #000; }
+.cine-text.n { font-family: var(--hand); }
+.cine-text.heng { color: #f3b9a8; } .cine-text.man { color: #cfe0dd; }
+
+/* ───────── 话本：竖排，从右往左读 ───────── */
+#chronicle { overflow-y: auto; -webkit-overflow-scrolling: touch; background: rgba(4,3,4,.55); }
+.ch-scroll { width: min(820px, 94vw); margin: 6vh auto 18px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; direction: rtl; box-shadow: 0 40px 120px rgba(0,0,0,.7); }
+#chronicle .page { direction: ltr; writing-mode: vertical-rl; height: min(560px, 70vh); width: max-content; min-width: 100%; padding: 40px 34px; background: var(--paper); color: var(--paper-ink); position: relative;
+  background-image: repeating-linear-gradient(90deg, transparent 0 2.1em, rgba(150,60,40,.14) 2.1em calc(2.1em + 1px)), radial-gradient(ellipse at 80% 0%, rgba(255,255,255,.5), transparent 60%); }
+.page .ch-head { font-size: 13px; letter-spacing: .4em; opacity: .55; margin-left: 1.2em; }
+.page .ch-hm { margin-left: 1.6em; font-size: clamp(20px, 5vw, 24px); letter-spacing: .2em; }
+.page .ch-hm span { display: block; }
+.page .ch-hm span + span { margin-right: 1em; padding-top: 2em; }
+.page .ch-by { font-size: 12px; letter-spacing: .2em; opacity: .5; margin-left: 2em; }
+.page p { font-size: clamp(16px, 4vw, 18px); line-height: 2.1; margin: 0 0 0 .9em; text-indent: 2em; text-align: justify; }
+.page p span.cur { background: linear-gradient(90deg, transparent 62%, rgba(194,64,46,.2) 62%); }
+.page .poem { color: #8a2a1c; letter-spacing: .1em; }
+.page .end-mark { margin-right: 1.6em; letter-spacing: .6em; opacity: .55; font-size: 14px; }
+.page .stamp { display: inline-grid; place-items: center; width: 64px; height: 64px; border: 2px solid rgba(160,40,30,.6); color: rgba(160,40,30,.75); border-radius: 4px; font-size: 14px; line-height: 1.2; font-family: var(--hand); transform: rotate(-6deg); margin-top: auto; writing-mode: horizontal-tb; text-align: center; padding: 4px; }
+.chron-actions { width: min(820px, 92vw); margin: 0 auto calc(60px + var(--safe-b)); display: flex; flex-wrap: wrap; gap: 14px 26px; justify-content: center; }
+.chron-actions button { font-size: 15px; letter-spacing: .2em; color: var(--ink); border-bottom: 1px solid rgba(240,200,144,.5); padding: 6px 2px; }
+.chron-actions button.primary { color: var(--gold); }
+.chron-actions .tip { width: 100%; text-align: center; font-size: 12px; opacity: .45; letter-spacing: .2em; }
+.chron-listen { position: fixed; inset: 0; display: none; pointer-events: none; }
+#chronicle.listening { background: transparent; overflow: hidden; }
+#chronicle.listening .ch-scroll, #chronicle.listening .chron-actions { display: none; }
+#chronicle.listening .chron-listen { display: block; pointer-events: auto; }
+.chron-listen .cl-text { position: absolute; left: 50%; bottom: 16vh; transform: translateX(-50%); width: min(720px, 88vw); text-align: center; font-size: clamp(18px, 4.6vw, 23px); line-height: 1.95; text-shadow: 0 0 16px #000, 0 0 3px #000; }
+.chron-listen .cl-head { position: absolute; top: 9vh; left: 0; right: 0; text-align: center; letter-spacing: .5em; font-size: 13px; opacity: .6; }
+.chron-listen .cl-stop { position: absolute; right: 18px; top: calc(14px + var(--safe-t)); font-size: 13px; letter-spacing: .2em; opacity: .6; }
+
+/* ───────── 我的话本 ───────── */
+#shelf { background: rgba(4,3,4,.84); display: flex; align-items: center; justify-content: center; }
+.shelf-inner { width: min(520px, 92vw); max-height: 80vh; overflow: auto; }
+.shelf-inner h2 { font-weight: 400; letter-spacing: .4em; text-align: center; margin: 0 0 26px; }
+.shelf-inner .book { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 6px; border-bottom: 1px solid rgba(236,228,212,.12); width: 100%; text-align: left; }
+.shelf-inner .book b { font-weight: 400; font-size: 18px; letter-spacing: .15em; }
+.shelf-inner .book small { opacity: .5; font-size: 12px; }
+.shelf-inner .empty { text-align: center; opacity: .5; }
+.shelf-inner .back { display: block; margin: 26px auto 0; opacity: .6; letter-spacing: .3em; }
+
+@media (max-height: 520px) {
+  #subtitle { bottom: calc(64px + var(--safe-b)); }
+  #dialog { bottom: calc(52px + var(--safe-b)); }
+  #pi { max-height: 60vh; }
+}
