@@ -265,6 +265,33 @@ export class AudioDirector {
   }
 
   // ---------- voice ----------
+  // A clip inside an audio pack (tools/pack_audio.py): bytes [o, o+n) of packUrl.
+  // Ask for just those bytes with a Range request; a host that ignores Range answers 200 with
+  // the whole pack, which is then kept and sliced for every other clip in it.
+  loadClip(packUrl, o, n) {
+    const key = packUrl + '#' + o;
+    if (this.buffers.has(key)) return this.buffers.get(key);
+    this.packs = this.packs || new Map();
+    const whole = () => {
+      if (!this.packs.has(packUrl)) {
+        const w = fetch(packUrl).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+        this.packs.set(packUrl, w); w.catch(() => this.packs.delete(packUrl));
+      }
+      return this.packs.get(packUrl).then(ab => ab.slice(o, o + n));
+    };
+    const bytes = (this.rangeOk === false || this.packs.has(packUrl)) ? whole()
+      : fetch(packUrl, { headers: { Range: `bytes=${o}-${o + n - 1}` } }).then(r => {
+          if (r.status === 206) { this.rangeOk = true; return r.arrayBuffer(); }
+          if (!r.ok) throw new Error(r.status);
+          this.rangeOk = false;
+          const w = r.arrayBuffer(); this.packs.set(packUrl, w); w.catch(() => this.packs.delete(packUrl));
+          return w.then(ab => ab.slice(o, o + n));
+        });
+    const p = bytes.then(ab => new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)));
+    this.buffers.set(key, p);
+    p.catch(() => this.buffers.delete(key));
+    return p;
+  }
   async loadBuffer(url) {
     if (this.buffers.has(url)) return this.buffers.get(url);
     const p = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })

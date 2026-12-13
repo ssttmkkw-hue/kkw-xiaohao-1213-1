@@ -73,14 +73,22 @@ python3 tools/bake_tts.py lines.json --models <models>            # 可加 --onl
 ```
 
 ```bash
+python3 tools/pack_audio.py                                       # 把逐句音频打成约 400 KB 的语音包
+```
+
+```bash
 python3 tools/subset_fonts.py <font-src-dir>                      # 任何新增汉字之后都要重跑
 ```
 
-烘焙按「文本 + 声线 + 语速」哈希缓存，改一句只会重烘那一句。
+```bash
+python3 tools/render_docs.py                                      # docs/*.md → docs/*.html（需 pip install markdown）
+```
+
+烘焙按「文本 + 声线 + 语速」哈希缓存，改一句只会重烘那一句。逐句 mp3（`assets/audio/<作品>/<语言>/`）是本地缓存，不进 git；真正发布的是语音包 `assets/audio/<作品>/<语言>-NN.mp3`。新克隆的仓库重烘时会全部重新生成。
 
 ## 部署
 
-整个仓库（除 `server/`）就是站点：约 27 MB，其中 25 MB 是配音 mp3，按章节懒加载，首屏约 1 MB。
+整个仓库（除 `server/`、`tools/`、`docs/*.md`）就是站点：约 100 个文件、27 MB，其中 25 MB 是 65 个语音包。首屏约 1 MB，语音按场景懒加载：服务器支持 HTTP Range（nginx、OSS、COS、CDN 都支持）时只取需要的那一句；不支持时整包取回并缓存。
 
 - **中国大陆**：推荐阿里云 OSS + CDN（或腾讯云 COS），全部资源自托管、无境外 CDN、无 Google Fonts。AI 服务器可部署在阿里云函数计算或 ECS 上，配 `DASHSCOPE_API_KEY`，前端加 `?api=https://<你的域名>/api`。微信内打开需要已备案域名。
 - **海外**：GitHub Pages / Cloudflare Pages / Netlify 直接托管静态文件即可。
@@ -91,7 +99,7 @@ python3 tools/subset_fonts.py <font-src-dir>                      # 任何新增
 index.html              目录页
 engine/                 共用引擎：state · intent · chronicle · voice · audio
 works/<name>/           每部作品：content（台词）· logic（规则）· scenes · main（导演）
-assets/audio/<name>/    预烘焙配音 + manifest.json
+assets/audio/<name>/    预烘焙语音包（<lang>-NN.mp3）+ manifest.json
 assets/fonts/           子集化字体（OFL）
 vendor/three.min.js     Three.js r0.187 按需打包（MIT），仅《瓶中岛》使用
 server/                 可选的 AI / TTS 服务器

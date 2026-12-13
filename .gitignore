@@ -2,3 +2,7 @@ node_modules/
 *.wav
 .DS_Store
 server/.env
+
+# per-clip voice files are the local bake cache; packs (assets/audio/<work>/<lang>-NN.mp3) ship
+assets/audio/*/zh/
+assets/audio/*/en/

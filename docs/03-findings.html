@@ -238,6 +238,7 @@ hr{border:0;border-top:1px solid #d9d1c1;margin:2.5em 0}
 <li><strong>3D 用于主作品 → 只用在 C。</strong> 剪影绘本在统一性、电影感、加载体积上都优于粗糙 3D；3D 只在它能表达独特想法的时候使用。</li>
 <li><strong>Kokoro 英文漏词</strong>：模型对词典外的词直接跳过，不报错。写了 <code>tools/en_lexicon_extra.py</code>：扫描全部英文台词，为词典外的词按屈折变化（-s/-ed/-ing/-ies）、合成词、缩写推导音素，人名手写音素，生成附加词典。</li>
 <li><strong>瓶中岛的点选</strong>：直接射线检测在手机上几乎点不中邮筒。加入「不可见跳过 + 地面容错 + 屏幕空间吸附」三层之后，点选才可靠。</li>
+<li><strong>一句一个文件 → 语音包。</strong> 645 个 mp3 超出了部署平台单版本 512 个文件的上限，在手机网络下请求数也偏多。改为按台词顺序打成 65 个约 400 KB 的包，配合 Range 请求只取需要的一句；在不支持 Range 的服务器（Python http.server）和支持 Range 的服务器上都实测解码出与烘焙时长完全一致的音频，三部作品的完整流程测试重新跑通。</li>
 <li><strong>沙盒环境</strong>：<code>localStorage</code> 在受限 iframe 中可能抛异常，<code>prompt()</code> 被禁用。全部换成有保护的读写与页内输入框。</li>
 </ol>
 <h2>6. 后续最值得发展的方向</h2>

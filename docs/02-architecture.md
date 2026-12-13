@@ -70,7 +70,7 @@ AI 的位置被严格限定：
 
 **VoiceService 的回退链**（每一级都报告 0..1 进度，字幕逐字/逐词与之同步）：
 
-1. 预烘焙 mp3（`assets/audio/<work>/<lang>/<id>.mp3` + `manifest.json`）：**最终品质**
+1. 预烘焙语音：**最终品质**。逐句 mp3 被打成约 400 KB 的语音包（`assets/audio/<work>/<lang>-NN.mp3`），`manifest.json` 记录每句所在的包、偏移和长度；播放时用 Range 请求只取那一句，主机不支持 Range 时整包取回、缓存、切片。按台词顺序打包，所以同一场景的句子大多在同一个包里
 2. 远程 `/api/tts`：用于 AI 生成的动态台词（DashScope qwen-tts；未在本环境实测）
 3. 浏览器 `speechSynthesis`：**临时品质**，仅作兜底
 4. 静默计时揭示：永远可用（微信内置浏览器里的语音事件不可靠时自动降级到这里）
@@ -101,7 +101,7 @@ AI 的位置被严格限定：
 ## 8. 性能与移动端 / 微信
 
 - 无构建步骤的原生 ES Modules；每部作品只加载自己的代码。Three.js 只在《瓶中岛》加载。
-- 音频按场景/章节预取（`voice.prefetch(ids)`，每次最多 24 条），解码后缓存。
+- 音频按场景/章节预取（`voice.prefetch(ids)`，每次最多 24 条），解码后缓存。645 句配音打成 65 个包：请求数少，也适合限制文件数的托管平台。
 - 所有音频在首次点击时解锁（iOS / 微信要求）。
 - Canvas 按 `min(h/720, w/560)` 缩放，竖屏手机可读；DPR 上限 2；Three.js 阴影贴图 1024。
 - 存档自动写入 `localStorage`（读写都有 try/catch，在受限环境里静默降级）。
@@ -116,6 +116,7 @@ AI 的位置被严格限定：
    node tools/extract_lines.mjs > lines.json
    python3 tools/en_lexicon_extra.py lines.json <models>/kokoro-multi-lang-v1_0/lexicon-us-en.txt > tools/en-lexicon-extra.txt
    python3 tools/bake_tts.py lines.json --models <models> --only <new>
+   python3 tools/pack_audio.py
    python3 tools/subset_fonts.py <font-src-dir>
    ```
    烘焙按「文本 + 声线 + 语速」哈希缓存：改一句只重烘一句。

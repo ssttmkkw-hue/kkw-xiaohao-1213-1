@@ -149,7 +149,7 @@ hr{border:0;border-top:1px solid #d9d1c1;margin:2.5em 0}
 <p><code>engine/voice.js</code> · <code>engine/audio.js</code></p>
 <p><strong>VoiceService 的回退链</strong>（每一级都报告 0..1 进度，字幕逐字/逐词与之同步）：</p>
 <ol>
-<li>预烘焙 mp3（<code>assets/audio/&lt;work&gt;/&lt;lang&gt;/&lt;id&gt;.mp3</code> + <code>manifest.json</code>）：<strong>最终品质</strong></li>
+<li>预烘焙语音：<strong>最终品质</strong>。逐句 mp3 被打成约 400 KB 的语音包（<code>assets/audio/&lt;work&gt;/&lt;lang&gt;-NN.mp3</code>），<code>manifest.json</code> 记录每句所在的包、偏移和长度；播放时用 Range 请求只取那一句，主机不支持 Range 时整包取回、缓存、切片。按台词顺序打包，所以同一场景的句子大多在同一个包里</li>
 <li>远程 <code>/api/tts</code>：用于 AI 生成的动态台词（DashScope qwen-tts；未在本环境实测）</li>
 <li>浏览器 <code>speechSynthesis</code>：<strong>临时品质</strong>，仅作兜底</li>
 <li>静默计时揭示：永远可用（微信内置浏览器里的语音事件不可靠时自动降级到这里）</li>
@@ -196,7 +196,7 @@ hr{border:0;border-top:1px solid #d9d1c1;margin:2.5em 0}
 <h2>8. 性能与移动端 / 微信</h2>
 <ul>
 <li>无构建步骤的原生 ES Modules；每部作品只加载自己的代码。Three.js 只在《瓶中岛》加载。</li>
-<li>音频按场景/章节预取（<code>voice.prefetch(ids)</code>，每次最多 24 条），解码后缓存。</li>
+<li>音频按场景/章节预取（<code>voice.prefetch(ids)</code>，每次最多 24 条），解码后缓存。645 句配音打成 65 个包：请求数少，也适合限制文件数的托管平台。</li>
 <li>所有音频在首次点击时解锁（iOS / 微信要求）。</li>
 <li>Canvas 按 <code>min(h/720, w/560)</code> 缩放，竖屏手机可读；DPR 上限 2；Three.js 阴影贴图 1024。</li>
 <li>存档自动写入 <code>localStorage</code>（读写都有 try/catch，在受限环境里静默降级）。</li>
@@ -211,6 +211,7 @@ hr{border:0;border-top:1px solid #d9d1c1;margin:2.5em 0}
    node tools/extract_lines.mjs &gt; lines.json
    python3 tools/en_lexicon_extra.py lines.json &lt;models&gt;/kokoro-multi-lang-v1_0/lexicon-us-en.txt &gt; tools/en-lexicon-extra.txt
    python3 tools/bake_tts.py lines.json --models &lt;models&gt; --only &lt;new&gt;
+   python3 tools/pack_audio.py
    python3 tools/subset_fonts.py &lt;font-src-dir&gt;</code>
    烘焙按「文本 + 声线 + 语速」哈希缓存：改一句只重烘一句。</li>
 </ol>

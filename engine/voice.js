@@ -22,10 +22,14 @@ export class VoiceService {
   }
   has(id) { return !!(this.manifest[this.lang] && this.manifest[this.lang][id]); }
   duration(id) { const m = this.manifest[this.lang] && this.manifest[this.lang][id]; return m ? m.d : 0; }
-  url(id) { const m = this.manifest[this.lang][id]; return this.base + this.lang + '/' + m.f; }
+  // A clip lives in a pack (p, o, n: see tools/pack_audio.py) or, in development, in its own file (f).
+  load(id, lang = this.lang) {
+    const m = this.manifest[lang][id];
+    return m.p ? this.audio.loadClip(this.base + m.p, m.o, m.n) : this.audio.loadBuffer(this.base + lang + '/' + m.f);
+  }
   prefetch(ids) {
     if (!this.audio.ready) return;
-    ids.filter(id => this.has(id)).slice(0, 24).forEach(id => this.audio.loadBuffer(this.url(id)).catch(() => {}));
+    ids.filter(id => this.has(id)).slice(0, 24).forEach(id => this.load(id).catch(() => {}));
   }
   stop() { if (this.current) this.current.cancel(); this.current = null; }
 
@@ -51,7 +55,7 @@ export class VoiceService {
       // 1. prebaked
       if (id && this.has(id) && this.audio.ready && !this.audio.muted) {
         try {
-          const buf = await this.audio.loadBuffer(this.url(id));
+          const buf = await this.load(id);
           if (cancelled) return;
           const h = this.audio.playBuffer(buf, { pan, gain, rate: this.rate });
           cancelFn = () => h.stop();

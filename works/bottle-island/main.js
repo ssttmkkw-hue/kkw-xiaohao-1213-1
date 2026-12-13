@@ -83,7 +83,7 @@ let wordBuf = new Map();
 async function speakWord(w) {
   const id = 'w_' + w; const m = voice.manifest.en && voice.manifest.en[id];
   if (!m || !audio.ready) return;
-  try { const buf = await audio.loadBuffer(BASE + 'en/' + m.f); audio.playBuffer(buf, { gain: 0.9 }); } catch (e) {}
+  try { const buf = await voice.load(id, 'en'); audio.playBuffer(buf, { gain: 0.9 }); } catch (e) {}
 }
 let glossT = 0;
 function gloss(w) {
