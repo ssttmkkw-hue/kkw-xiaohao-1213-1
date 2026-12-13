@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>可游历小说 · 可复用架构</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#f3efe6;color:#2b2925;font:17px/1.85 "Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:max(48px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(80px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+nav{font-size:14px;letter-spacing:.08em;margin-bottom:40px;opacity:.7}
+nav a{margin-right:1.2em}
+h1{font-size:30px;line-height:1.35;font-weight:600;margin:0 0 .6em}
+h2{font-size:22px;margin:2.2em 0 .6em;padding-top:.6em;border-top:1px solid #d9d1c1}
+h3{font-size:18px;margin:1.8em 0 .4em}
+a{color:#8a3b2b;text-decoration-thickness:1px;text-underline-offset:3px}
+blockquote{margin:1.2em 0;padding:.2em 1.1em;border-left:2px solid #b9ad97;color:#5a554c}
+code{font:0.86em/1.5 ui-monospace,Menlo,Consolas,monospace;background:#e8e2d5;padding:.1em .35em;border-radius:3px}
+pre{background:#2b2925;color:#ece6da;padding:16px 18px;overflow:auto;border-radius:4px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;margin:1.2em 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid #d9d1c1;padding:.5em .7em;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom-color:#9c917c}
+hr{border:0;border-top:1px solid #d9d1c1;margin:2.5em 0}
+@media (max-width:640px){body{font-size:16px}th,td{min-width:9em}th:first-child,td:first-child{min-width:6em}}
+</style></head>
+<body><main><nav><a href="../index.html">← 目录</a><a href="01-research.html">研究</a><a href="02-architecture.html">架构</a><a href="03-findings.html">实测与方向</a></nav>
+<h1>可游历小说 · 可复用架构</h1>
+<blockquote>
+<p>三部作品共用一套约 700 行的引擎（<code>engine/</code>），以及一条离线制作管线（<code>tools/</code>）。本文说明各层如何解耦，以及如何用它做下一部作品。</p>
+</blockquote>
+<h2>1. 总览</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>作品层</strong> <code>works/&lt;name&gt;/</code></td>
+<td><code>content.js</code></td>
+<td>全部文字：id → [说话人, 中文, 英文]</td>
+</tr>
+<tr>
+<td></td>
+<td><code>logic.js</code></td>
+<td>世界规则：初始状态、动作、结局、编年规则</td>
+</tr>
+<tr>
+<td></td>
+<td><code>scenes.js</code></td>
+<td>画面：Canvas 剪影 / Three.js / DOM</td>
+</tr>
+<tr>
+<td></td>
+<td><code>main.js</code></td>
+<td>导演：模式、转场、输入、演出</td>
+</tr>
+<tr>
+<td><strong>引擎层</strong> <code>engine/</code>（作品只依赖这些接口）</td>
+<td><code>state.js</code></td>
+<td>World（事实日志 + 状态快照 + 存档）· Executor（动作 = 前置条件 + 结果）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>intent.js</code></td>
+<td>LocalIntentParser（中英词典解析）· RemoteIntentProvider（AI，可缺席）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>chronicle.js</code></td>
+<td>ChronicleComposer（事实 → 预写片段 → 章节）· verifyAgainstFacts</td>
+</tr>
+<tr>
+<td></td>
+<td><code>voice.js</code></td>
+<td>VoiceService（预烘焙 → 远程 TTS → 浏览器朗读 → 静默计时）· 字幕揭示</td>
+</tr>
+<tr>
+<td></td>
+<td><code>audio.js</code></td>
+<td>AudioDirector：环境声 / 生成式配乐 / 音效 / 人声闪避，全部程序合成</td>
+</tr>
+<tr>
+<td><strong>服务层</strong>（可选）<code>server/server.mjs</code></td>
+<td></td>
+<td><code>/api/intent</code> <code>/api/chronicle</code> <code>/api/tts</code> <code>/api/health</code>；Claude / Qwen / mock；<strong>密钥只在这里</strong></td>
+</tr>
+<tr>
+<td><strong>制作管线</strong>（离线）<code>tools/</code></td>
+<td></td>
+<td><code>extract_lines.mjs</code> → <code>bake_tts.py</code>（Kokoro → mp3 + manifest）· <code>en_lexicon_extra.py</code> · <code>subset_fonts.py</code> · <code>render_docs.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>原则：基础体验不依赖任何在线服务。</strong> 没有服务器时，三部作品全部可玩、全程有高品质配音，结局与个人章节也照常生成。AI 与实时 TTS 是增强层。</p>
+<h2>2. 世界状态与「AI 不能改写事实」</h2>
+<p><code>engine/state.js</code></p>
+<ul>
+<li><code>World.log</code> 是只追加的<strong>事实日志</strong>（<code>{type, t, at, ...}</code>），例如 <code>{type:'remember', npc:'lin', t:1432}</code>。</li>
+<li><code>World.s</code> 是由动作推进的<strong>状态快照</strong>：时间、地点、物品、人物（信任、认知 <code>knows</code>、是否想起 <code>rem</code>、位置）、旗标、承诺。</li>
+<li><code>Executor.define(verb, {can, run})</code>：所有改变只能经由已注册的动作发生。<code>run</code> 返回一段<strong>演出序列</strong> <code>seq</code>（说一句、走到某处、获得物品、特效、选择、结局……）和时间花费 <code>cost</code>。</li>
+<li>存档 = <code>{s, log}</code> 的 JSON；分享 = 精简后的 <code>log</code> 经 base64url 编码放进链接 <code>#c=</code>，接收方本地重新组合同一章。</li>
+</ul>
+<p>AI 的位置被严格限定：</p>
+<table>
+<thead>
+<tr>
+<th>能做</th>
+<th>不能做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把自由输入翻译成 <strong>一个</strong> 已知动作（动词与实体都必须在白名单里）</td>
+<td>发明新动作、新物品、新人物</td>
+</tr>
+<tr>
+<td>以人物口吻说一两句话（仅限 talk/unknown，且只给出人物此刻「知道」的状态）</td>
+<td>宣布动作的结果——成败由规则引擎判定</td>
+</tr>
+<tr>
+<td>根据事实日志重写章节的文风</td>
+<td>增加事实；<code>verifyAgainstFacts</code> 发现提到未经历的实体即整段拒收</td>
+</tr>
+</tbody>
+</table>
+<p>服务器和浏览器<strong>各校验一次</strong>白名单（<code>server.mjs</code> 的 <code>intent()</code> 与 <code>RemoteIntentProvider.parse()</code>）。</p>
+<h2>3. 自由输入（没有 AI 时也成立）</h2>
+<p><code>LocalIntentParser</code> 是一个中英双语的「动词 + 实体」词典解析器，带优先级、强制模式（如「请 X 去找 Y」→ help）、代词消解（他/她/你 → 在场或正在交谈的人）、在场/不在场判断（不在场的人名变成话题 topic）。在雾港里，它能处理：</p>
+<ul>
+<li>「我想说服老周今晚别敲钟」→ <code>persuade zhou</code></li>
+<li>「请林婆去找老周」→ <code>help lin</code></li>
+<li>「你认识沈知微吗」（面对阿澈）→ <code>ask che, topic=wei</code></li>
+<li>「I don't believe you」→ <code>doubt &lt;当前对象&gt;</code></li>
+<li>「我要留下来」→ <code>stay</code>（灯室里才有效，并需二次确认）</li>
+</ul>
+<p>解析不了的输入不会报错，而是转为 <code>unknown</code>，由人物以符合当前认知的话回应，并在「念头」里给出提示。</p>
+<h2>4. 从游戏回到小说：ChronicleComposer</h2>
+<p><code>engine/chronicle.js</code> + 各作品 <code>logic.js</code> 里的 <code>makeComposer()</code></p>
+<ol>
+<li>作者为每类事实预写<strong>片段</strong>（<code>C.c_*</code>），每段都有中英文与预烘焙配音。</li>
+<li>规则 <code>{when(ev, ctx) | whenState(s, log), frag, para, once}</code> 扫描事实日志，按真实发生顺序挑选片段；<code>interludes</code> 在时间跨过整点时插入「过了午夜，雾更重了」这样的呼吸。</li>
+<li>结局段落由 <code>endingSequence()</code> 根据状态决定（谁想起了、钟是否响、灯是否亮）。</li>
+<li>输出 = 段落 × 片段 id → 渲染为书页；「聆听这一章」按 id 播放预烘焙音频，并按 <code>SCENE_FOR</code> 把画面切回对应场景（<strong>小说的再演出</strong>）。</li>
+</ol>
+<p>因为每一句都是预写的，生成的章节<strong>不会捏造事实</strong>，又有成品级配音。实测一条完整路线能拼出 28–29 段、约 1,500 字的连贯章节；同一夜晚的四种结局、加上「谁想起了」「是偷还是被给予」「先去哪里」等变量，组合出明显不同的文本。可选的 AI 改写在此之上增加文风变化，但必须通过事实校验。</p>
+<p>同一机制以更小的形式出现在另两部作品里：《死信处理局》的「值班记录」（含玩家亲手写的回信原文），《瓶中岛》里「内尔的日记」（猫找了几次、信是否赶上中午、学会了哪些词）。</p>
+<h2>5. 声音</h2>
+<p><code>engine/voice.js</code> · <code>engine/audio.js</code></p>
+<p><strong>VoiceService 的回退链</strong>（每一级都报告 0..1 进度，字幕逐字/逐词与之同步）：</p>
+<ol>
+<li>预烘焙 mp3（<code>assets/audio/&lt;work&gt;/&lt;lang&gt;/&lt;id&gt;.mp3</code> + <code>manifest.json</code>）：<strong>最终品质</strong></li>
+<li>远程 <code>/api/tts</code>：用于 AI 生成的动态台词（DashScope qwen-tts；未在本环境实测）</li>
+<li>浏览器 <code>speechSynthesis</code>：<strong>临时品质</strong>，仅作兜底</li>
+<li>静默计时揭示：永远可用（微信内置浏览器里的语音事件不可靠时自动降级到这里）</li>
+</ol>
+<p><strong>AudioDirector</strong> 一张 WebAudio 图：人声总线（立体声定位 + 少量混响）、音乐总线（毛毡钢琴式的生成式配乐，按场景切换调式与密度）、环境总线（海、风、雨、火、钟、室内底噪，全部由噪声与滤波实时合成，<strong>零音频文件</strong>）、音效总线（脚步分地面材质、门、纸、钟、猫……）。人声出现时自动压低音乐与环境（ducking）；进入室内时环境声经低通滤波变闷；《瓶中岛》全程低通，因为「声音在玻璃瓶里」。</p>
+<p><strong>探索中的旁白不会停止</strong>：进入地点触发旁白、物件有自己的故事、整点有时间旁白；人物说话时旁白让位。</p>
+<h2>6. 画面</h2>
+<p>三种不同的实现，各自服务于自己的故事：</p>
+<table>
+<thead>
+<tr>
+<th>作品</th>
+<th>技术</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>雾港来信</td>
+<td>Canvas 2D 程序化剪影：多层视差、雾精灵、灯光 <code>lighter</code> 叠加、湿地反光、灯塔光束、夜→黎明调色板插值；一抹红只留给被遗忘的人</td>
+<td>「被遗忘」是关于看不清的故事；剪影 + 雾比粗糙 3D 更统一、更电影、更轻（首屏无图片资源）</td>
+</tr>
+<tr>
+<td>死信处理局</td>
+<td>DOM + CSS 3D：信封翻面、信纸展开、透光水印、SVG 地图路线动画、橡皮章</td>
+<td>物件剧场：网页本身就是那张桌子，「可游历」的是物件而不是空间</td>
+</tr>
+<tr>
+<td>瓶中岛</td>
+<td>Three.js（按需打包的 148 KB gz）：玻璃菲涅尔着色器、瓶内天空、阴影、灯塔光束射出瓶外</td>
+<td>「把世界拿在手里转动」只有 3D 能做；风格化低多边形 + 柔光避免塑料感</td>
+</tr>
+</tbody>
+</table>
+<h2>7. 中文与英文</h2>
+<ul>
+<li><strong>一份内容表，两种语言</strong>：每一句都是 <code>[说话人, 中文, 英文]</code>；UI 字符串同样成对。切换语言不需要第二套逻辑。</li>
+<li><strong>两种语言都完整配音</strong>：中文用 Kokoro v1.1-zh（103 个音色），英文用 Kokoro v1.0（54 个音色）；每个角色在两种语言里各有一条声线（<code>tools/extract_lines.mjs</code> 的 CAST）。</li>
+<li><strong>意图解析双语</strong>：词典同时收录中英别名；英文输入在中文界面下也能被理解。</li>
+<li><strong>字幕节奏</strong>：中文逐字揭示，英文逐词揭示；排版分别设置行高与字距。</li>
+<li><strong>语言学习</strong>：《瓶中岛》以英文为第一语言，字幕中的关键词可点按（音标 + 释义 + 慢速发音），物件也可以点按学词，词进入「词罐」，结尾的日记会提到它们；「中文 ✓」开关显示对照行。中文模式下反过来，对照行是可点的英文。</li>
+<li><strong>字体</strong>：Noto Serif SC + 霞鹜文楷按实际用字子集化（约 1,000 字，约 200 KB），EB Garamond 用于西文；全部自托管，不依赖 Google Fonts（大陆可访问）。</li>
+</ul>
+<h2>8. 性能与移动端 / 微信</h2>
+<ul>
+<li>无构建步骤的原生 ES Modules；每部作品只加载自己的代码。Three.js 只在《瓶中岛》加载。</li>
+<li>音频按场景/章节预取（<code>voice.prefetch(ids)</code>，每次最多 24 条），解码后缓存。</li>
+<li>所有音频在首次点击时解锁（iOS / 微信要求）。</li>
+<li>Canvas 按 <code>min(h/720, w/560)</code> 缩放，竖屏手机可读；DPR 上限 2；Three.js 阴影贴图 1024。</li>
+<li>存档自动写入 <code>localStorage</code>（读写都有 try/catch，在受限环境里静默降级）。</li>
+</ul>
+<h2>9. 做下一部作品</h2>
+<ol>
+<li><code>works/&lt;new&gt;/content.js</code>：写台词表 <code>L</code>（与可选的编年片段 <code>C</code>）。</li>
+<li><code>logic.js</code>：<code>INITIAL</code> 状态 + <code>LEXICON</code>（动词/实体中英别名）+ <code>makeExecutor()</code> 动作 + <code>endingSequence()</code> + <code>makeComposer()</code> 规则。</li>
+<li>选一种画面实现（或复用 <code>scenes.js</code> 的剪影画家）。</li>
+<li>在 <code>tools/extract_lines.mjs</code> 里登记作品与角色声线，运行：
+   <code>bash
+   node tools/extract_lines.mjs &gt; lines.json
+   python3 tools/en_lexicon_extra.py lines.json &lt;models&gt;/kokoro-multi-lang-v1_0/lexicon-us-en.txt &gt; tools/en-lexicon-extra.txt
+   python3 tools/bake_tts.py lines.json --models &lt;models&gt; --only &lt;new&gt;
+   python3 tools/subset_fonts.py &lt;font-src-dir&gt;</code>
+   烘焙按「文本 + 声线 + 语速」哈希缓存：改一句只重烘一句。</li>
+</ol>
+</main></body></html>

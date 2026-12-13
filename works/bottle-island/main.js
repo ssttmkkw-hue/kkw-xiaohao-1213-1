@@ -6,11 +6,13 @@ import { L, GLOSS, OBJ_WORD, SPEAKERS, UI, TITLE } from './content.js';
 import { Diorama } from './scene.js';
 
 const $ = (s) => document.querySelector(s);
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const params = new URLSearchParams(location.search);
 const API = params.get('api') || window.EN_API || null;
 // English is this work's first language (it doubles as a listening course); Chinese is fully voiced too.
-let lang = params.get('lang') || localStorage.getItem('bi:lang') || 'en';
+let lang = params.get('lang') || lsGet('bi:lang') || 'en';
 const ALT = lang === 'en' ? 'zh' : 'en';
 const t = (o) => (o ? (o[lang] ?? o.en) : '');
 const txt = (id, lg = lang) => (L[id] ? L[id][lg === 'zh' ? 1 : 2] : '');
@@ -20,7 +22,7 @@ const BASE = '../../assets/audio/bottle-island/';
 const voice = new VoiceService(audio, { base: BASE, lang, api: API, voices: { n: { webRate: 0.92 }, nell: { webPitch: 1.15, webRate: 0.9 }, boat: { webPitch: 0.8 } } });
 const dio = new Diorama($('#gl'));
 
-const S = { task: 0, catTries: 0, mail: null, words: new Set(), said: new Set(), busy: false, job: null, interact: false, turned: 0, learn: localStorage.getItem('bi:learn') === '1', ended: false };
+const S = { task: 0, catTries: 0, mail: null, words: new Set(), said: new Set(), busy: false, job: null, interact: false, turned: 0, learn: lsGet('bi:learn') === '1', ended: false };
 
 // ───────── the shop behind the bottle (painted once, blurred by CSS for depth of field) ─────────
 function paintShop() {
@@ -101,7 +103,7 @@ $('#jar').onclick = () => {
   $('#jar-sheet').classList.add('on');
 };
 $('#jar-sheet').onclick = (e) => { if (e.target === $('#jar-sheet') || e.target.classList.contains('js-close')) $('#jar-sheet').classList.remove('on'); };
-$('#learn').onclick = () => { S.learn = !S.learn; localStorage.setItem('bi:learn', S.learn ? '1' : '0'); applyLearn(); };
+$('#learn').onclick = () => { S.learn = !S.learn; lsSet('bi:learn', S.learn ? '1' : '0'); applyLearn(); };
 function applyLearn() { document.body.classList.toggle('learn', S.learn); $('#learn').classList.toggle('on', S.learn); $('#learn').textContent = lang === 'en' ? (S.learn ? '中文 ✓' : '中文') : (S.learn ? 'English ✓' : 'English'); }
 
 function setNote(id, done = false) { $('#note-text').textContent = txt(id); $('#note').classList.add('on'); $('#note').classList.toggle('done', done); }
@@ -239,7 +241,7 @@ function diary() {
   const d = document.createElement('div'); d.className = 'date'; d.textContent = lang === 'en' ? 'written by lamplight' : '写于灯下'; box.appendChild(d);
   const paras = diaryIds().map(id => { const p = document.createElement('p'); p.innerHTML = `<span>${txt(id)}</span><span class="alt">${S.learn ? txt(id, ALT) : ''}</span>`; box.appendChild(p); return { p, id }; });
   if (S.words.size) { const w = document.createElement('div'); w.className = 'words'; w.textContent = (lang === 'en' ? 'In the word jar: ' : '词罐里：') + [...S.words].join(' · '); box.appendChild(w); }
-  try { const shelf = JSON.parse(localStorage.getItem('bi:diaries') || '[]'); shelf.unshift({ at: Date.now(), lang, ids: diaryIds(), words: [...S.words] }); localStorage.setItem('bi:diaries', JSON.stringify(shelf.slice(0, 12))); } catch (e) {}
+  try { const shelf = JSON.parse(lsGet('bi:diaries') || '[]'); shelf.unshift({ at: Date.now(), lang, ids: diaryIds(), words: [...S.words] }); lsSet('bi:diaries', JSON.stringify(shelf.slice(0, 12))); } catch (e) {}
   const act = document.createElement('div'); act.className = 'actions';
   const listen = document.createElement('button'); listen.textContent = t(UI.listen);
   let playing = false;
@@ -265,7 +267,7 @@ function setupTitle() {
   $('#phones').textContent = lang === 'zh' ? '建议佩戴耳机' : 'best with headphones';
   document.querySelectorAll('#title .lang button').forEach(b => {
     b.classList.toggle('sel', b.dataset.lang === lang);
-    b.onclick = () => { localStorage.setItem('bi:lang', b.dataset.lang); location.search = '?lang=' + b.dataset.lang; };
+    b.onclick = () => { lsSet('bi:lang', b.dataset.lang); location.search = '?lang=' + b.dataset.lang; };
   });
   applyLearn();
 }

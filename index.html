@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0a08">
 <title>可游历小说 · Explorable Novels</title>
+<meta name="claude:search" content="A small collection of explorable novels: audiobook stories you can walk into, play through and change, then hear retold as your own chapter. Three works: a fog-bound harbor town at night, a dead-letter office on the night shift, and a lighthouse island inside a glass bottle you turn to pass the day. Bilingual Chinese and English, with narration, ambient sound and drifting fog.">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
   :root { --serif: 'FH Serif', 'EB Garamond', 'Songti SC', serif; --amber: #f2c48a; }
@@ -13,7 +14,7 @@
   body.en { --serif: 'EB Garamond', 'FH Serif', Georgia, serif; }
   a { color: inherit; text-decoration: none; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
-  main { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 12vh 26px 80px; }
+  main { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: max(12vh, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left)); }
   .kicker { letter-spacing: .5em; font-size: 12px; opacity: .5; }
   h1 { font-weight: 400; font-size: clamp(38px, 9vw, 64px); letter-spacing: .25em; margin: 18px 0 10px; }
   body.en h1 { letter-spacing: .01em; font-style: italic; }
@@ -77,17 +78,19 @@
     </div>
   </a>
 
-  <div class="notes" data-zh="研发文档：<a href='docs/01-research.md'>创意与媒介研究</a> · <a href='docs/02-architecture.md'>可复用架构</a> · <a href='docs/03-findings.md'>测试、对比与下一步</a><br>语音为离线神经 TTS 预生成（Kokoro, Apache-2.0）；字体 Noto Serif SC / 霞鹜文楷 / EB Garamond（OFL）。全部故事、美术与音乐为原创或程序生成。" data-en="Notes: <a href='docs/01-research.md'>concepts & media study</a> · <a href='docs/02-architecture.md'>reusable architecture</a> · <a href='docs/03-findings.md'>tests, comparison, next steps</a><br>Voices are pre-generated with offline neural TTS (Kokoro, Apache-2.0); fonts Noto Serif SC / LXGW WenKai / EB Garamond (OFL). All stories, art and music are original or procedural."></div>
+  <div class="notes" data-zh="研发文档：<a href='docs/01-research.html'>创意与媒介研究</a> · <a href='docs/02-architecture.html'>可复用架构</a> · <a href='docs/03-findings.html'>测试、对比与下一步</a><br>语音为离线神经 TTS 预生成（Kokoro, Apache-2.0）；字体 Noto Serif SC / 霞鹜文楷 / EB Garamond（OFL）。全部故事、美术与音乐为原创或程序生成。" data-en="Notes: <a href='docs/01-research.html'>concepts & media study</a> · <a href='docs/02-architecture.html'>reusable architecture</a> · <a href='docs/03-findings.html'>tests, comparison, next steps</a><br>Voices are pre-generated with offline neural TTS (Kokoro, Apache-2.0); fonts Noto Serif SC / LXGW WenKai / EB Garamond (OFL). All stories, art and music are original or procedural."></div>
 </main>
 <script>
-  let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let lang = new URLSearchParams(location.search).get('lang') || lsGet('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
   function apply() {
     document.body.classList.toggle('en', lang === 'en'); document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     document.querySelectorAll('[data-zh]').forEach(e => { e.innerHTML = e.dataset[lang]; });
     document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('sel', b.dataset.l === lang));
     document.querySelectorAll('a.work').forEach(a => { const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('lang', lang); a.href = u.pathname + u.search; });
   }
-  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.l; localStorage.setItem('fh:lang', lang); localStorage.setItem('bi:lang', lang); apply(); });
+  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.l; lsSet('fh:lang', lang); lsSet('bi:lang', lang); apply(); });
   apply();
   // slow drifting fog behind the table of contents
   const c = document.getElementById('fog'), g = c.getContext('2d'); let W, H, blobs = [];

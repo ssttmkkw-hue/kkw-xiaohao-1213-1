@@ -6,10 +6,12 @@ import { VoiceService, revealer } from '../../engine/voice.js';
 import { L, SPEAKERS, UI, TITLE } from './content.js';
 
 const $ = (s) => document.querySelector(s);
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const params = new URLSearchParams(location.search);
 const API = params.get('api') || window.EN_API || null;
-let lang = params.get('lang') || localStorage.getItem('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+let lang = params.get('lang') || lsGet('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
 const t = (o) => (o ? (o[lang] ?? o.zh) : '');
 const textOf = (id) => (L[id] ? L[id][lang === 'zh' ? 1 : 2] : '');
 const Z = lang === 'zh';
@@ -291,7 +293,7 @@ function showLog() {
     }
     const p = document.createElement('p'); p.textContent = group.map(textOf).join(Z ? '' : ' '); box.appendChild(p); paras.push({ el: p, ids: group });
   }
-  try { localStorage.setItem('dl:log', JSON.stringify({ choices: S.choices, reply: S.reply, lang, at: Date.now() })); } catch (e) {}
+  try { lsSet('dl:log', JSON.stringify({ choices: S.choices, reply: S.reply, lang, at: Date.now() })); } catch (e) {}
   const act = document.createElement('div'); act.className = 'actions';
   const listen = document.createElement('button'); listen.textContent = Z ? '听这一夜' : 'Listen to the night';
   listen.onclick = () => listenLog(paras, listen);
@@ -326,7 +328,7 @@ function setupTitle() {
   $('#begin').textContent = t(UI.begin);
   document.querySelectorAll('#title .lang button').forEach(b => {
     b.classList.toggle('sel', b.dataset.lang === lang);
-    b.onclick = () => { localStorage.setItem('fh:lang', b.dataset.lang); location.search = '?lang=' + b.dataset.lang + (API ? '&api=' + encodeURIComponent(API) : ''); };
+    b.onclick = () => { lsSet('fh:lang', b.dataset.lang); location.search = '?lang=' + b.dataset.lang + (API ? '&api=' + encodeURIComponent(API) : ''); };
   });
 }
 async function begin() {

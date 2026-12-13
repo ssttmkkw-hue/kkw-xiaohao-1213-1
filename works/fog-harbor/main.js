@@ -9,12 +9,14 @@ import { makeWorld, makeExecutor, SCENES, LEXICON, COST, START, TIDE, fmtTime, p
 import { Painter } from './scenes.js';
 
 const $ = (s) => document.querySelector(s);
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const LINES = { ...L, ...C };
 const params = new URLSearchParams(location.search);
 const API = params.get('api') || window.EN_API || null;
 
-let lang = params.get('lang') || localStorage.getItem('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+let lang = params.get('lang') || lsGet('fh:lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
 const t = (o) => (o ? (o[lang] ?? o.zh) : '');
 const textOf = (id) => (LINES[id] ? LINES[id][lang === 'zh' ? 1 : 2] : '');
 const nameOf = (spk) => t(SPEAKERS[spk]);
@@ -672,7 +674,7 @@ function shareChronicle() {
   // only the facts are shared; the receiver's device re-composes the same chapter
   const slim = CH.log.filter(e => !['look', 'talk', '_tick'].includes(e.type) || e.item === 'umbrella').map(e => { const o = { ...e }; delete o.at; return o; });
   const url = location.href.split('#')[0] + '#c=' + encodeLog({ l: slim, e: CH.ending });
-  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast(t(UI.copied))).catch(() => prompt('URL', url));
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast(t(UI.copied))).catch(() => { const i = document.createElement('input'); i.value = url; i.readOnly = true; i.style.cssText = 'width:100%;margin-top:14px;font-size:12px;padding:6px;background:transparent;color:inherit;border:1px solid rgba(120,100,80,.4)'; $('#chron-page').appendChild(i); i.select(); });
 }
 async function aiRewrite() {
   const facts = CH.log.map(e => ({ type: e.type, t: fmtTime(e.t), ...e }));
@@ -684,10 +686,10 @@ async function aiRewrite() {
   const p = document.createElement('p'); p.style.fontStyle = 'italic'; p.textContent = text; $('#chron-page').appendChild(p);
 }
 function addToShelf() {
-  try { const sh = JSON.parse(localStorage.getItem('fh:shelf') || '[]'); sh.unshift({ at: Date.now(), e: w.s.ending, log: w.log }); localStorage.setItem('fh:shelf', JSON.stringify(sh.slice(0, 12))); } catch (e) {}
+  try { const sh = JSON.parse(lsGet('fh:shelf') || '[]'); sh.unshift({ at: Date.now(), e: w.s.ending, log: w.log }); lsSet('fh:shelf', JSON.stringify(sh.slice(0, 12))); } catch (e) {}
 }
 function showShelf() {
-  let sh = []; try { sh = JSON.parse(localStorage.getItem('fh:shelf') || '[]'); } catch (e) {}
+  let sh = []; try { sh = JSON.parse(lsGet('fh:shelf') || '[]'); } catch (e) {}
   const box = $('#shelf-inner');
   box.innerHTML = `<h2>${t(UI.shelf)}</h2>` + (sh.length ? sh.map((b, i) => `<button class="book" data-i="${i}"><b>${t(chronicleTitle(b.e))}</b><small>${new Date(b.at).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${b.log.filter(e => e.type === 'remember').length}${lang === 'zh' ? ' 人想起了她' : ' remembered her'}</small></button>`).join('') : `<p class="empty">${lang === 'zh' ? '还没有写成的章节。' : 'No chapters written yet.'}</p>`) + `<button class="back">${lang === 'zh' ? '返回' : 'Back'}</button>`;
   box.querySelectorAll('.book').forEach(b => b.onclick = () => { layer('shelf', false); layer('title', false); const e = sh[+b.dataset.i]; showChronicle({ log: e.log, ending: e.e, own: false }); });
@@ -765,7 +767,7 @@ async function boot() {
   window.addEventListener('resize', () => painter.resize());
   S.scene = 'street'; S.camX = 0; S.player.hidden = true;
   $('#world').classList.add('blur');
-  document.querySelectorAll('.t-lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem('fh:lang', lang); applyLang(); });
+  document.querySelectorAll('.t-lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; lsSet('fh:lang', lang); applyLang(); });
   $('[data-act=start]').onclick = () => newGame();
   $('[data-act=continue]').onclick = () => continueGame();
   $('[data-act=shelf]').onclick = () => showShelf();
