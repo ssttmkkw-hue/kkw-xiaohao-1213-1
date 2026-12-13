@@ -252,7 +252,7 @@ function diary() {
     playing = false;
   };
   const again = document.createElement('button'); again.textContent = t(UI.again); again.onclick = () => location.reload();
-  const back = document.createElement('a'); back.href = '../../'; back.textContent = t(UI.back);
+  const back = document.createElement('a'); back.href = '../../index.html'; back.textContent = t(UI.back);
   act.append(listen, again, back); box.appendChild(act);
   $('#diary').classList.add('on');
 }

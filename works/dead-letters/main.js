@@ -297,9 +297,9 @@ function showLog() {
   const act = document.createElement('div'); act.className = 'actions';
   const listen = document.createElement('button'); listen.textContent = Z ? '听这一夜' : 'Listen to the night';
   listen.onclick = () => listenLog(paras, listen);
-  const go = document.createElement('a'); go.href = '../fog-harbor/?from=dead-letters&lang=' + lang; go.textContent = t(UI.go);
+  const go = document.createElement('a'); go.href = '../fog-harbor/index.html?from=dead-letters&lang=' + lang; go.textContent = t(UI.go);
   const again = document.createElement('button'); again.textContent = Z ? '重新值一次班' : 'Work the shift again'; again.onclick = () => location.reload();
-  const back = document.createElement('a'); back.href = '../../'; back.textContent = t(UI.back);
+  const back = document.createElement('a'); back.href = '../../index.html'; back.textContent = t(UI.back);
   act.append(listen, go, again, back); box.appendChild(act);
   $('#stage').style.opacity = 0;
   $('#log').classList.add('on');
