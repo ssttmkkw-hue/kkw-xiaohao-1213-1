@@ -683,3 +683,39 @@ export function dibenCuts(log) {
   if (end === 'stay') cuts.push('stay');
   return cuts;
 }
+
+// ───────── 活字题回目：字盘里有哪些字，哪些字能排在一起 ─────────
+// 只依日志判定：字盘里每一块“事”，都是这一夜真发生过的；“人”和“事”配错了，就是编。
+const HM_WHEN = {
+  kan_look: () => true, kan_city: () => true,
+  kan_riddle: (h) => h('riddle', e => e.solved), kan_strip: (h) => h('riddle', e => e.k === 2 && e.solved), kan_horse: (h) => h('buy'),
+  kan_note: (h) => h('note_found') || h('note_steal'), kan_trade: (h) => h('trade'), kan_story: (h) => h('story'), kan_home: (h) => h('lotus_home'),
+  kan_help: (h) => h('help'), kan_drink: (h) => h('drink'), kan_dance: (h) => h('dance'), kan_reply: (h) => h('reply_give'),
+  kan_truth: (h) => h('tell', e => e.npc === 'man'), kan_light: (h) => h('light'), kan_stay: (h, end) => end === 'stay', kan_stay2: (h, end) => end === 'stay', kan_leave: (h, end) => end === 'leave',
+  man_wait: () => true, man_anxi: () => true, man_alone: (h, end) => end === 'orig' || end === 'leave', man_door: (h, end) => end === 'door', man_reply: (h) => h('reply_give'), man_meet: (h, end) => end === 'meet',
+  heng_dark: (h) => h('talk', e => e.npc === 'heng') || h('enter', e => e.scene === 'shop'), heng_go: (h) => h('heng_go'), heng_go2: (h) => h('heng_go'),
+  heng_read: (h) => h('note_show') || h('lotus_home', e => e.note), heng_write: (h) => h('reply'), heng_rabbit: (h) => h('help'),
+  kang_lotus: (h) => h('story'), kang_rabbit: (h) => h('trade'), kang_girl: (h) => h('kang_daughter'), kang_note: (h) => h('note_given'), kang_cup: (h) => h('drink'),
+  tan_riddle: (h) => h('riddle'), tan_horse: (h) => h('buy'),
+  shu_edit: () => true, shu_tell: () => true,
+};
+const HM_WHO_OF = { w_kan1: 'kan', w_kan2: 'kan', w_man: 'man', w_heng: 'heng', w_kang: 'kang', w_tan: 'tan', w_shu: 'shu' };
+export const hmActor = (k) => k.startsWith('w_') ? HM_WHO_OF[k] : k.split('_')[1];
+export function huimuTiles(log) {
+  const h = (t, f) => log.some(e => e.type === t && (!f || f(e)));
+  const end = (log.find(e => e.type === 'ending') || {}).key;
+  const dos = Object.keys(HM_WHEN).filter(k => HM_WHEN[k](h, end)).map(k => 'd_' + k);
+  const actors = new Set(dos.map(hmActor));
+  const whos = Object.keys(HM_WHO_OF).filter(k => actors.has(HM_WHO_OF[k]));
+  return { whos, dos };
+}
+// lines: [[人, 事], [人, 事]]（上句、下句）；tone: 事 → 'p' | 'z'
+export function judgeHuimu(log, lines, tone) {
+  const { whos, dos } = huimuTiles(log);
+  const lie = lines.map(([w, d]) => !whos.includes(w) || !dos.includes(d) || hmActor(w) !== hmActor(d));
+  if (lie.some(Boolean)) return { lie };
+  const [a, b] = lines.map(([, d]) => tone(d));
+  const same = hmActor(lines[0][0]) === hmActor(lines[1][0]);
+  if (a === 'p' && b === 'z') return { lie, swap: true, same };
+  return { lie, good: a === 'z' && b === 'p', same };
+}

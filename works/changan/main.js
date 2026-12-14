@@ -4,15 +4,15 @@ import { VoiceService, revealer } from '../../engine/voice.js';
 import { LocalIntentParser, RemoteIntentProvider } from '../../engine/intent.js';
 import { encodeLog, decodeLog } from '../../engine/state.js';
 import { remoteChronicle } from '../../engine/chronicle.js';
-import { L, C, SPEAKERS, UI, ITEMS, HUIMU, CARDS, ENDINGS, DIBEN, RIDDLES } from './content.js';
-import { makeWorld, makeExecutor, SCENES, LEXICON, COST, START, DAWN, geng, fmtTime, present, endingFor, thoughts, makeComposer, dibenCuts } from './logic.js';
+import { L, C, SPEAKERS, UI, ITEMS, HUIMU, CARDS, ENDINGS, DIBEN, RIDDLES, HM, HM_SAY } from './content.js';
+import { makeWorld, makeExecutor, SCENES, LEXICON, COST, START, DAWN, geng, fmtTime, present, endingFor, thoughts, makeComposer, dibenCuts, huimuTiles, judgeHuimu } from './logic.js';
 import { Painter } from './scenes.js';
 
 const $ = (s) => document.querySelector(s);
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const LINES = { ...L, ...C };
+const LINES = { ...L, ...C, ...HM_SAY, ...Object.fromEntries(Object.entries(HM).map(([k, v]) => ['hm_' + k, ['shu', Array.isArray(v) ? v[0] : v]])) };
 const params = new URLSearchParams(location.search);
 const API = params.get('api') || window.EN_API || null;
 const lang = 'zh';
@@ -598,15 +598,107 @@ async function runEnding(type) {
 }
 async function finishEnding(E) {
   w.record('ending', { key: E.key, lines: E.lines });
-  w.save(); addToShelf(); dibenRemember(dibenCuts(w.log));
+  w.save(); dibenRemember(dibenCuts(w.log));
   await fade(true, true, 1500);
   layer('stage', false); layer('cinema', false); layer('hud', false);
-  showChronicle({ log: w.log, ending: E.key, own: true });
+  S.scene = 'teahouse'; S.player.hidden = true; S.cast = null; $('#world').classList.remove('soft');
+  await fade(false, true, 1200);
+  const hm = await huimuUI(w.log, E.key);
+  w.s.hm = hm; w.save(); addToShelf();
+  await fade(true, true, 900);
+  layer('tihui', false);
+  showChronicle({ log: w.log, ending: E.key, own: true, hm });
   await fade(false, true, 1500);
 }
 
 // ───────── 话本：你这一夜，写成新的一回 ─────────
 let CH = null;
+
+// ───────── 活字题回目 ─────────
+// 字盘里只有这一夜真发生过的事；人和事配错了，老顾不印。印好的回目，由一块一块录好的字音拼着念出来。
+const hmTone = (d) => (HM[d] || [])[1];
+const hmText = (k) => { const v = HM[k]; return Array.isArray(v) ? v[0] : v; };
+function hmLines(hm, ending) { return hm ? hm.map(([a, b]) => hmText(a) + hmText(b)) : (HUIMU[ending] || HUIMU.orig); }
+async function readHuimu(hm, el) {
+  // el: 一个可以逐字点亮的元素（印好的红纸），或者普通文字框
+  for (let l = 0; l < 2; l++) {
+    for (let s = 0; s < 2; s++) {
+      const k = hm[l][s], id = 'hm_' + k, t = hmText(k);
+      const marks = el.querySelectorAll ? el.querySelectorAll(`span:nth-of-type(${l + 1}) b[data-s="${s}"]`) : [];
+      marks.forEach(b => b.classList.add('on'));
+      let rv = () => {};
+      if (el.classList.contains('cl-text')) { if (l + s === 0) el.textContent = ''; el.textContent += t + (s ? (l ? '' : '　') : ''); }
+      const job = voice.speak({ id, text: t, speaker: 'shu' }, rv); S.job = job; await job.done;
+      await sleep(s ? 520 : 90);
+    }
+  }
+}
+async function hmSay(id) {
+  const el = $('#hm-say'); const rv = revealer(el, textOf(id), { lang });
+  S.shuTalk = true; const job = voice.speak({ id, text: textOf(id), speaker: 'shu' }, rv); S.job = job; S.speaking = true;
+  await job.done; rv(1); S.speaking = false; S.job = null; S.shuTalk = false;
+}
+function huimuUI(log, ending) {
+  return new Promise(async (done) => {
+    const box = $('#tihui'), whoT = $('#hm-who'), doT = $('#hm-do'), printB = $('#hm-print'), autoB = $('#hm-auto');
+    const { whos, dos } = huimuTiles(log);
+    const slots = [[null, null], [null, null]]; // [行][0 人 / 1 事] = key
+    box.classList.remove('inking', 'printed'); $('#hm-say').textContent = '';
+    const sorts = (t) => [...t].map(ch => `<i class="hm-sort">${ch}</i>`).join('');
+    const tile = (k, kind) => { const b = document.createElement('button'); b.className = 'hm-tile ' + kind; b.dataset.k = k; b.setAttribute('aria-label', hmText(k)); b.innerHTML = sorts(hmText(k)); return b; };
+    whoT.querySelectorAll('.hm-tile').forEach(n => n.remove()); doT.querySelectorAll('.hm-tile').forEach(n => n.remove());
+    whos.forEach(k => whoT.appendChild(tile(k, 'who'))); dos.forEach(k => doT.appendChild(tile(k, 'do')));
+    let busy = false;
+    const render = () => {
+      box.querySelectorAll('.hm-slot').forEach(sl => {
+        const l = +sl.dataset.l, s = +sl.dataset.s, k = slots[l][s];
+        sl.innerHTML = ''; sl.classList.remove('next');
+        if (k) { const t = tile(k, s ? 'do' : 'who'); t.onclick = () => { if (busy) return; slots[l][s] = null; audio.paper(); render(); }; sl.appendChild(t); }
+      });
+      const used = new Set(slots.flat().filter(Boolean));
+      box.querySelectorAll('.hm-case .hm-tile').forEach(t => t.classList.toggle('used', used.has(t.dataset.k)));
+      for (const s of [0, 1]) { const l = slots[0][s] ? (slots[1][s] ? -1 : 1) : 0; if (l >= 0) box.querySelector(`.hm-slot[data-l="${l}"][data-s="${s}"]`).classList.add('next'); }
+      printB.disabled = slots.flat().some(k => !k);
+    };
+    box.querySelectorAll('.hm-case').forEach(c => c.onclick = (e) => {
+      const t = e.target.closest('.hm-tile'); if (!t || busy || t.classList.contains('used')) return;
+      const s = t.classList.contains('do') ? 1 : 0; const l = !slots[0][s] ? 0 : !slots[1][s] ? 1 : -1;
+      if (l < 0) { toast('这一格排满了。点一下排好的字，可以取下来。'); return; }
+      slots[l][s] = t.dataset.k; audio.sort(); render();
+    });
+    const finish = async (hm) => {
+      busy = true;
+      if (hm) {
+        const sheet = $('#hm-sheet'); const sp = sheet.querySelectorAll('span');
+        hm.forEach(([a, b], l) => { sp[l].innerHTML = `<b data-s="0">${hmText(a)}</b><b data-s="1">${hmText(b)}</b>`; });
+        box.classList.add('inking'); audio.paper(); await sleep(1300);
+        box.classList.add('printed'); audio.clap(0.9); await sleep(900);
+        await hmSay('hm_read'); await sleep(250);
+        S.shuTalk = true; await readHuimu(hm, sheet); S.shuTalk = false; await sleep(1400);
+      }
+      done(hm);
+    };
+    printB.onclick = async () => {
+      if (busy || printB.disabled) return; busy = true;
+      let hm = slots.map(r => [...r]);
+      const j = judgeHuimu(log, hm, hmTone);
+      if (j.lie.some(Boolean)) {
+        j.lie.forEach((bad, l) => { if (bad) box.querySelectorAll(`.hm-slot[data-l="${l}"] .hm-tile`).forEach(t => t.classList.add('lie')); });
+        audio.clap(0.5); await hmSay('hm_lie');
+        j.lie.forEach((bad, l) => { if (bad) slots[l][1] = null; });
+        render(); busy = false; return;
+      }
+      if (j.swap) { await hmSay('hm_swap'); hm = [hm[1], hm[0]]; slots.reverse(); render(); await sleep(400); }
+      else if (j.same) await hmSay('hm_same');
+      else await hmSay(j.good ? 'hm_good' : 'hm_flat');
+      finish(hm);
+    };
+    autoB.onclick = async () => { if (busy) return; busy = true; await hmSay('hm_self'); done(null); };
+    render();
+    S.mode = 'tihui'; layer('tihui', true); audio.paper();
+    busy = true; await hmSay('hm_intro'); busy = false;
+  });
+}
 // ───────── 灯谜 ─────────
 const norm = (t) => t.replace(/[\s，。！？、,.!?「」“”"'：:谜底是就吧啊呀吗]/g, '');
 async function sayIn(id) {
@@ -710,18 +802,19 @@ function showDiben(mode) {
 }
 function closeDiben() { layer('diben', false); audio.paper(); S.mode = showDiben.prev === 'diben' ? 'title' : (showDiben.prev || 'title'); if (S.mode === 'title') layer('title', true); }
 function hanNum(n) { const d = '〇一二三四五六七八九'; if (n < 10) return d[n]; if (n < 20) return '十' + (n % 10 ? d[n % 10] : ''); return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : ''); }
-function showChronicle({ log, ending, own, shared }) {
+function showChronicle({ log, ending, own, shared, hm }) {
   S.mode = 'chronicle';
   const paras = composer.compose(log, {});
-  CH = { paras, ending, own, log };
-  const hm = HUIMU[ending] || HUIMU.orig;
+  if (hm && judgeHuimu(log, hm, hmTone).lie.some(Boolean)) hm = null; // 分享来的回目也要经得起核对
+  CH = { paras, ending, own, log, hm };
+  const hmT = hmLines(hm, ending);
   const n = paras.flat().length;
   const body = paras.map(p => {
     const poem = p.some(id => /^c_poem/.test(id));
     return p.map(id => /^c_poem/.test(id) ? `</p><p class="poem"><span data-id="${id}">${textOf(id)}</span>` : `<span data-id="${id}">${textOf(id)}</span>`).join('').replace(/^/, '<p>') + '</p>';
   }).join('').replace(/<p><\/p>/g, '');
   $('#chron-page').innerHTML = `<div class="ch-head">${shared ? UI.shared : '新编 · 上元夜'}</div>
-    <div class="ch-hm"><span>${hm[0]}</span><span>${hm[1]}</span></div>
+    <div class="ch-hm${hm ? ' own' : ''}"><span>${hmT[0]}</span><span>${hmT[1]}</span></div>
     <div class="ch-by">${UI.chronBy} · 凡${hanNum(n)}段${(() => { const k = dibenCuts(log).length; return k ? ' · 改底本' + hanNum(k) + '处' : ''; })()}</div>
     ${body}
     <div class="end-mark">完</div>
@@ -741,11 +834,12 @@ function showChronicle({ log, ending, own, shared }) {
 const SCENE_FOR = [[/^c_(open|open2)$/, 'teahouse'], [/^(c_(shop|heng|help|rabbit|reply$|lotus_home|note_show|tell_heng)|ed)/, 'shop'], [/^c_(market|kang|drink|note_found|note_given|note_steal|trade|story)/, 'market'], [/^(em|eo|er|es|rp|c_(tell_man|man_run|reply_give|poem))/, 'street:wheel']];
 async function listenChronicle() {
   const box = $('#chron-listen');
-  const hm = HUIMU[CH.ending] || HUIMU.orig;
+  const hm = hmLines(CH.hm, CH.ending);
   box.innerHTML = `<div class="cl-head">${hm[0]}　${hm[1]}</div><div class="cl-text"></div><button class="cl-stop">停止</button>`;
   let stop = false; box.querySelector('.cl-stop').onclick = () => { stop = true; skipLine(); };
   $('#chronicle').classList.add('listening'); $('#world').classList.remove('soft'); S.mode = 'listen';
   audio.setMusic({ ...MOODS.street, density: 0.2 });
+  if (CH.hm) { audio.clap(0.8); await sleep(500); S.shuTalk = true; await readHuimu(CH.hm, box.querySelector('.cl-text')); S.shuTalk = false; await sleep(700); }
   for (const id of CH.paras.flat()) {
     if (stop) break;
     let sc = 'street', cx = null; for (const [re, s] of SCENE_FOR) if (re.test(id)) { [sc, cx] = s.split(':'); break; }
@@ -765,7 +859,7 @@ async function listenChronicle() {
 function shareChronicle() {
   // 只分享事实；收到的人在自己的设备上，按同样的规则把这一回重新写出来
   const slim = CH.log.filter(e => !['look', 'zone', '_tick'].includes(e.type) || e.item === 'stall').map(e => { const o = { ...e }; delete o.at; return o; });
-  const url = location.href.split('#')[0] + '#c=' + encodeLog({ l: slim, e: CH.ending });
+  const url = location.href.split('#')[0] + '#c=' + encodeLog({ l: slim, e: CH.ending, ...(CH.hm ? { h: CH.hm } : {}) });
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast(UI.copied)).catch(() => {
     const i = document.createElement('input'); i.value = url; i.readOnly = true; i.style.cssText = 'width:100%;margin-top:14px;font-size:12px;padding:6px;background:transparent;color:inherit;border:1px solid rgba(120,100,80,.4)';
     $('#chron-actions').appendChild(i); i.select();
@@ -780,12 +874,12 @@ async function aiRewrite() {
   if (!text) { toast('AI 不可用，或改写违背了事实，保留原来的一回。', 4000); return; }
   const p = document.createElement('p'); p.style.color = '#5a3a2a'; p.textContent = text; $('#chron-page').insertBefore(p, $('.end-mark'));
 }
-function addToShelf() { try { const sh = JSON.parse(lsGet('sy:shelf') || '[]'); sh.unshift({ at: Date.now(), e: w.s.ending, log: w.log }); lsSet('sy:shelf', JSON.stringify(sh.slice(0, 12))); } catch (e) {} }
+function addToShelf() { try { const sh = JSON.parse(lsGet('sy:shelf') || '[]'); sh.unshift({ at: Date.now(), e: w.s.ending, log: w.log, hm: w.s.hm || null }); lsSet('sy:shelf', JSON.stringify(sh.slice(0, 12))); } catch (e) {} }
 function showShelf() {
   let sh = []; try { sh = JSON.parse(lsGet('sy:shelf') || '[]'); } catch (e) {}
   const box = $('#shelf-inner');
-  box.innerHTML = `<h2>${UI.shelf}</h2>` + (sh.length ? sh.map((b, i) => `<button class="book" data-i="${i}"><b>${(HUIMU[b.e] || HUIMU.orig).join('　')}</b><small>${ENDINGS[b.e] || ''} · ${new Date(b.at).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small></button>`).join('') : '<p class="empty">还没有写成的一回。</p>') + '<button class="back">返回</button>';
-  box.querySelectorAll('.book').forEach(b => b.onclick = () => { layer('shelf', false); layer('title', false); const e = sh[+b.dataset.i]; showChronicle({ log: e.log, ending: e.e, own: false }); });
+  box.innerHTML = `<h2>${UI.shelf}</h2>` + (sh.length ? sh.map((b, i) => `<button class="book" data-i="${i}"><b>${hmLines(b.hm, b.e).join('　')}</b><small>${ENDINGS[b.e] || ''} · ${new Date(b.at).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small></button>`).join('') : '<p class="empty">还没有写成的一回。</p>') + '<button class="back">返回</button>';
+  box.querySelectorAll('.book').forEach(b => b.onclick = () => { layer('shelf', false); layer('title', false); const e = sh[+b.dataset.i]; showChronicle({ log: e.log, ending: e.e, own: false, hm: e.hm }); });
   box.querySelector('.back').onclick = () => layer('shelf', false);
   layer('shelf', true);
 }
@@ -832,7 +926,7 @@ async function boot() {
   await voice.init(); await parser.init();
   $('#ai-badge').textContent = parser.ok ? UI.aiOn : '';
   const m = location.hash.match(/#c=(.+)/);
-  if (m) { const d = decodeLog(m[1]); if (d) { layer('title', false); showChronicle({ log: d.l, ending: d.e, own: false, shared: true }); } }
+  if (m) { const d = decodeLog(m[1]); if (d) { layer('title', false); showChronicle({ log: d.l, ending: d.e, own: false, shared: true, hm: d.h }); } }
 }
 function backToTitle() {
   layer('chronicle', false); layer('hud', false); layer('stage', false); S.mode = 'title'; S.scene = 'teahouse'; S.oldWoman = 0;

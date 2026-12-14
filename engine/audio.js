@@ -235,6 +235,8 @@ export class AudioDirector {
     o.frequency.value = 620; o.connect(g); g.connect(this.sfxSend);
     g.gain.setValueAtTime(gain * 0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o.start(t); o.stop(t + 0.15);
   }
+  // 活字落进字盘：木块相碰的一声“嗒”
+  sort(gain = 0.5) { if (!this.ctx) return; this._click(1300 + Math.random() * 500, 0.035, gain * 0.6); this._click(3200 + Math.random() * 800, 0.012, gain * 0.3); }
   // A plucked string (Karplus–Strong), pipa-like; slide = semitones of 滑音 after the attack
   pluck(freq, { vol = 0.12, when = 0, slide = 0, bus, dur = 2.2 } = {}) {
     if (!this.ctx) return;

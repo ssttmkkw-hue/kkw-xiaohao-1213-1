@@ -304,3 +304,52 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .r-side { width: 88vw; gap: 12px; }
   .r-say { min-height: 3.6em; font-size: 15px; }
 }
+
+/* ───────── 活字题回目 ───────── */
+#tihui { z-index: 38; --c: clamp(30px, 7.4vw, 42px); background: radial-gradient(ellipse at 50% 20%, rgba(70,30,14,.5), rgba(4,3,4,.9) 72%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(14px + var(--safe-t, 0px)) 4vw 18px; box-sizing: border-box; }
+.hm-head { display: flex; align-items: baseline; gap: 14px; letter-spacing: .3em; color: var(--ink); }
+.hm-head b { font-family: var(--hand); font-weight: 400; font-size: 20px; color: var(--gold); }
+.hm-head span { font-size: 12px; color: var(--ink-dim); letter-spacing: .2em; }
+.hm-say { min-height: 1.7em; margin: 0; max-width: 34em; text-align: center; font-family: var(--hand); color: #ef8f78; font-size: 15px; line-height: 1.7; letter-spacing: .06em; }
+.hm-main { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+@media (min-aspect-ratio: 5/4) { .hm-main { flex-direction: row-reverse; gap: clamp(24px, 5vw, 64px); } .hm-case { max-width: 46vw; } }
+.hm-forme { position: relative; display: flex; flex-direction: row-reverse; gap: calc(var(--c) * .5); padding: 26px 16px 14px; background: linear-gradient(160deg, #2b1c12, #1a110b); border: 3px solid #4a3220; box-shadow: inset 0 0 0 2px #120b07, 0 24px 60px rgba(0,0,0,.6); border-radius: 3px; overflow: hidden; }
+.hm-col { position: relative; display: flex; flex-direction: column; gap: 3px; }
+.hm-lab { position: absolute; top: -19px; left: -6px; right: -6px; text-align: center; font-style: normal; font-size: 10px; color: rgba(236,228,212,.4); letter-spacing: .2em; white-space: nowrap; }
+.hm-slot { width: var(--c); display: flex; flex-direction: column; gap: 3px; border-radius: 2px; transition: background .3s; cursor: pointer; }
+.hm-slot.who { min-height: calc(var(--c) * 4 + 9px); background: repeating-linear-gradient(180deg, rgba(236,228,212,.07) 0 var(--c), transparent var(--c) calc(var(--c) + 3px)); }
+.hm-slot.do { min-height: calc(var(--c) * 3 + 6px); margin-top: 6px; background: repeating-linear-gradient(180deg, rgba(240,200,144,.09) 0 var(--c), transparent var(--c) calc(var(--c) + 3px)); }
+.hm-slot.next { box-shadow: 0 0 0 1px rgba(240,200,144,.55); }
+.hm-tile { display: inline-flex; gap: 3px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; transition: transform .25s, opacity .25s; }
+.hm-slot .hm-tile { flex-direction: column; }
+.hm-sort { font-style: normal; width: var(--c); height: var(--c); display: grid; place-items: center; font-family: var(--serif); font-size: calc(var(--c) * .62); line-height: 1; color: #2a1a0e; border-radius: 2px;
+  background: linear-gradient(145deg, #e3cfa6, #c3a573 60%, #a88a5a); box-shadow: inset 1px 1px 0 rgba(255,248,230,.6), inset -2px -2px 0 rgba(80,52,24,.45), 0 2px 3px rgba(0,0,0,.45); }
+.hm-tile.do .hm-sort { background: linear-gradient(145deg, #ead6ad, #cfae78 60%, #b08c58); }
+.hm-tile:active .hm-sort { transform: translateY(1px); }
+.hm-tile.used { opacity: .18; pointer-events: none; }
+.hm-tile.lie .hm-sort { animation: hmshake .5s; box-shadow: inset 0 0 0 2px #b8321f, 0 2px 3px rgba(0,0,0,.45); }
+@keyframes hmshake { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.hm-case { display: flex; flex-direction: column; gap: 10px; }
+.hm-tray { position: relative; display: flex; flex-wrap: wrap; gap: 9px 10px; padding: 10px 12px 10px 34px; background: rgba(40,26,16,.6); border: 1px solid rgba(120,90,60,.35); border-radius: 3px; --c: clamp(26px, 6.2vw, 34px); }
+.hm-tl { position: absolute; left: 10px; top: 10px; font-style: normal; font-family: var(--hand); color: var(--gold); opacity: .7; font-size: 14px; }
+.hm-acts { display: flex; gap: 14px; }
+.hm-acts button { font-family: var(--hand); letter-spacing: .3em; font-size: 16px; padding: 9px 22px; color: var(--ink); border: 1px solid rgba(236,228,212,.3); border-radius: 3px; background: rgba(20,12,8,.5); }
+.hm-acts button.primary { border-color: rgba(194,64,46,.8); color: #f3c2b4; background: rgba(150,40,26,.35); }
+.hm-acts button:disabled { opacity: .3; }
+.hm-roller { position: absolute; left: -10%; right: -10%; top: -30%; height: 26%; background: linear-gradient(180deg, transparent, rgba(10,6,4,.95) 40%, rgba(10,6,4,.95) 60%, transparent); transform: translateY(-100%); pointer-events: none; }
+#tihui.inking .hm-roller { animation: roll 1.1s ease-in-out both; }
+#tihui.inking .hm-slot .hm-sort { transition: background 1s .5s, color 1s .5s; background: #1d140e; color: #c9b58f; }
+@keyframes roll { to { transform: translateY(560%); } }
+.hm-sheet { position: absolute; inset: 0; display: flex; flex-direction: row-reverse; justify-content: center; gap: calc(var(--c) * .5); padding: 14px 16px; background: linear-gradient(170deg, #b8321f, #9a2617); box-shadow: inset 0 0 40px rgba(60,10,4,.6); opacity: 0; transform: translateY(-8%); transition: opacity .7s, transform .7s cubic-bezier(.3,.7,.3,1); pointer-events: none; }
+.hm-sheet span { writing-mode: vertical-rl; font-family: var(--hand); font-size: calc(var(--c) * .66); letter-spacing: calc(var(--c) * .36); line-height: var(--c); color: #1b0d07; text-shadow: 0 0 1px rgba(0,0,0,.4); }
+.hm-sheet span b { font-weight: 400; transition: color .3s; }
+.hm-sheet span b.on { color: #f6dcae; }
+.hm-sheet-seal { position: absolute; left: 8px; bottom: 10px; font-style: normal; font-size: 11px; writing-mode: vertical-rl; color: #f2d7b0; border: 1px solid rgba(242,215,176,.7); padding: 3px 1px; opacity: .8; }
+#tihui.printed .hm-sheet { opacity: 1; transform: none; }
+#tihui.printed .hm-case, #tihui.printed .hm-acts, #tihui.inking .hm-acts { opacity: 0; pointer-events: none; transition: opacity .5s; }
+.ch-hm.own span { color: #8a2216; }
+#tihui.inking .hm-case { opacity: 0; transition: opacity .5s; }
+#tihui.printed .hm-case { display: none; }
+#tihui.printed .hm-forme { animation: hmpress .8s cubic-bezier(.3,.7,.3,1) both; }
+@keyframes hmpress { from { transform: scale(1.04); } to { transform: scale(1.22); } }
+@media (max-width: 600px) { #tihui.printed .hm-forme { animation-name: hmpress-m; } @keyframes hmpress-m { from { transform: none; } to { transform: scale(1.08); } } }

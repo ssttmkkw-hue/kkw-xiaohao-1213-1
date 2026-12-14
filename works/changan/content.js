@@ -243,6 +243,32 @@ export const L = {
 };
 
 // ───────── 话本：由你这一夜写成的新一回（说书人口吻，第三人称“那看官”） ─────────
+// ───────── 活字题回目：字块（每块单独录音，念回目时拼读） ─────────
+// who: 人（四字，半句）；do: 事（三字，半句）。tone: 末字平仄（p 平 / z 仄）。
+// 哪些字块出现在字盘里、谁和哪件事能排在一起，由 logic.js 里的 huimuTiles() 依这一夜的记录判定。
+export const HM = {
+  w_kan1: '看官入书', w_kan2: '书外看官', w_man: '灯轮书生', w_heng: '灯坊阿蘅', w_kang: '胡商康大', w_tan: '灯摊婆婆', w_shu: '说书老顾',
+  d_kan_look: ['看花灯', 'p'], d_kan_city: ['逛灯市', 'z'], d_kan_riddle: ['猜灯谜', 'p'], d_kan_strip: ['揭谜条', 'p'], d_kan_horse: ['买马灯', 'p'],
+  d_kan_note: ['寻花笺', 'p'], d_kan_trade: ['换莲灯', 'p'], d_kan_story: ['讲故事', 'z'], d_kan_home: ['送莲灯', 'p'], d_kan_help: ['扶灯骨', 'z'],
+  d_kan_drink: ['饮胡酒', 'z'], d_kan_dance: ['踏歌行', 'p'], d_kan_reply: ['递纱灯', 'p'], d_kan_truth: ['说实话', 'z'], d_kan_light: ['点新灯', 'p'],
+  d_kan_stay: ['不肯走', 'z'], d_kan_stay2: ['留书中', 'p'], d_kan_leave: ['先离席', 'z'],
+  d_man_wait: ['等一人', 'p'], d_man_anxi: ['赴安西', 'p'], d_man_alone: ['空守夜', 'z'], d_man_door: ['叩坊门', 'p'], d_man_reply: ['得回信', 'z'], d_man_meet: ['等来人', 'p'],
+  d_heng_dark: ['不点灯', 'p'], d_heng_go: ['提灯去', 'z'], d_heng_go2: ['赴灯轮', 'p'], d_heng_read: ['读花笺', 'p'], d_heng_write: ['题纱灯', 'p'], d_heng_rabbit: ['糊兔灯', 'p'],
+  d_kang_lotus: ['让莲灯', 'p'], d_kang_rabbit: ['换兔灯', 'p'], d_kang_girl: ['思女儿', 'p'], d_kang_note: ['赠花笺', 'p'], d_kang_cup: ['劝一杯', 'p'],
+  d_tan_riddle: ['出灯谜', 'p'], d_tan_horse: ['卖马灯', 'p'],
+  d_shu_edit: ['改底本', 'z'], d_shu_tell: ['说旧书', 'p'],
+};
+export const HM_SAY = {
+  hm_intro: ['shu', '看官，这一回，是您自己走出来的。回目，也请您自己来题。字都在盘里，只有那一夜真有过的事。'],
+  hm_lie: ['shu', '这一句，那一夜没有发生过。书可以改，事，不能编。'],
+  hm_swap: ['shu', '上下句换个个儿，念着就顺了。'],
+  hm_flat: ['shu', '平仄不大合，可句句是实话。老朽就照着念。'],
+  hm_good: ['shu', '好，对得上。'],
+  hm_same: ['shu', '两句是同一个人？也成，这一夜本来就是他的。'],
+  hm_read: ['shu', '列位，这一回的回目——'],
+  hm_self: ['shu', '看官不题？那老朽就斗胆，替您题了。'],
+};
+
 export const C = {
   c_riddle: ['shu', '看官在灯摊上猜灯谜，揭下了一张谜条。谜底是一个等字，出谜的人，是顾小满。'],
   c_riddle_heng: ['shu', '阿蘅看着那张谜条，半天没有说话。'],

@@ -28,7 +28,7 @@ const WORKS = {
   'dead-letters': async () => { const m = await import('../works/dead-letters/content.js'); return m.L; },
   // + one English clip per glossary word (spoken slowly by Nell's voice), id w_<word>
   'bottle-island': async () => { const m = await import('../works/bottle-island/content.js'); return { ...m.L, ...Object.fromEntries(Object.keys(m.GLOSS).map(k => ['w_' + k, ['w', '', k + '.']])) }; },
-  'changan': async () => { const m = await import('../works/changan/content.js'); FIXES.changan = m.TTS_FIX; return { ...m.L, ...m.C }; },
+  'changan': async () => { const m = await import('../works/changan/content.js'); FIXES.changan = m.TTS_FIX; return { ...m.L, ...m.C, ...m.HM_SAY, ...Object.fromEntries(Object.entries(m.HM).map(([k, v]) => ['hm_' + k, ['shu', (Array.isArray(v) ? v[0] : v) + '。']])) }; },
 };
 const extra = process.argv[2] ? JSON.parse(process.argv[2]) : null;
 const jobs = [];
